@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VibeX - Welcome</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://kit.fontawesome.com/4b3e8c9e5e.js" crossorigin="anonymous"></script>
+  <link href="assets/css/main.css" rel="stylesheet">
+  <script src="assets/js/config.js"></script>
+  <script src="assets/js/auth-session.js"></script>
+  <style>
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: #000000;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      color: #fff;
+      position: relative;
+      overflow-x: hidden;
+      margin: 0;
+    }
+
+    /* Background particles */
+    .bg-particles {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .particle {
+      position: absolute;
+      width: 4px;
+      height: 4px;
+      background: rgba(0, 149, 246, 0.3);
+      border-radius: 50%;
+      animation: float 6s ease-in-out infinite;
+    }
+
+    .particle:nth-child(2) { animation-delay: -1s; }
+    .particle:nth-child(3) { animation-delay: -2s; }
+    .particle:nth-child(4) { animation-delay: -3s; }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0px) rotate(0deg); opacity: 0.4; }
+      50% { transform: translateY(-100px) rotate(180deg); opacity: 1; }
+    }
+
+    .auth-container {
+      width: 100%;
+      max-width: 450px;
+      padding: 20px;
+      z-index: 10;
+      position: relative;
+    }
+
+    .glass-card {
+      background: #000;
+      border-radius: 12px;
+      padding: 40px;
+      backdrop-filter: blur(20px);
+      border: 1px solid #262626;
+      box-shadow: 0 25px 50px rgba(0, 0, 0, 0.4);
+      position: relative;
+      overflow: hidden;
+    }
+
+    @keyframes borderGlow {
+      0% { opacity: 0.3; }
+      100% { opacity: 0.6; }
+    }
+
+    /* Logo/Brand */
+    .brand-logo {
+      text-align: center;
+      margin-bottom: 30px;
+    }
+
+    .brand-logo h1 {
+      font-size: 2.5rem;
+      font-weight: 700;
+      background: linear-gradient(45deg, #ff6b35, #e91e63);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 5px;
+    }
+
+    .brand-tagline {
+      color: #a8a8a8;
+      font-size: 0.9rem;
+      font-weight: 400;
+    }
+
+    /* Form Styling */
+    .auth-form h2 {
+      font-weight: 700;
+      color: #fff;
+      text-align: center;
+      margin-bottom: 30px;
+      font-size: 1.8rem;
+    }
+
+    .form-group {
+      margin-bottom: 20px;
+      position: relative;
+    }
+
+    .form-label {
+      font-weight: 600;
+      color: #fff;
+      margin-bottom: 8px;
+      display: block;
+    }
+
+    .form-label i {
+      color: #0095f6;
+      margin-right: 8px;
+    }
+
+    .form-control {
+      background: #262626;
+      border: 1px solid #363636;
+      border-radius: 8px;
+      color: #fff;
+      padding: 15px 20px;
+      font-size: 1rem;
+      transition: all 0.3s ease;
+      width: 100%;
+    }
+
+    .form-control:focus {
+      background: #363636;
+      border-color: #0095f6;
+      box-shadow: 0 0 0 2px rgba(0, 149, 246, 0.2);
+      outline: none;
+      color: #fff;
+    }
+
+    .form-control::placeholder {
+      color: #8e8e8e;
+    }
+
+    .input-group {
+      position: relative;
+    }
+
+    .location-btn {
+      position: absolute;
+      right: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: rgba(0, 149, 246, 0.2);
+      border: 1px solid #0095f6;
+      color: #0095f6;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    .location-btn:hover {
+      background: rgba(0, 149, 246, 0.3);
+      transform: translateY(-50%) scale(1.1);
+    }
+
+    .textarea-wrapper {
+      position: relative;
+    }
+
+    .textarea-wrapper textarea {
+      padding-right: 60px;
+      resize: vertical;
+      min-height: 60px;
+    }
+
+    /* Instagram-style Buttons */
+    .btn-primary {
+      background: linear-gradient(45deg, #ff6b35, #e91e63);
+      border: none;
+      color: #fff;
+      font-weight: 600;
+      padding: 15px 30px;
+      border-radius: 8px;
+      font-size: 1.1rem;
+      width: 100%;
+      transition: all 0.3s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .btn-primary::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+      transition: left 0.5s;
+    }
+
+    .btn-primary:hover::before {
+      left: 100%;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 25px rgba(255, 107, 53, 0.4);
+    }
+
+    .btn-primary:active {
+      transform: translateY(0);
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.7;
+      cursor: not-allowed;
+    }
+
+    /* Toggle Links */
+    .toggle-section {
+      text-align: center;
+      margin-top: 25px;
+      padding-top: 20px;
+      border-top: 1px solid #262626;
+    }
+
+    .toggle-link {
+      color: #0095f6;
+      font-weight: 500;
+      text-decoration: none;
+      transition: all 0.3s ease;
+    }
+
+    .toggle-link:hover {
+      color: #1877f2;
+      text-decoration: underline;
+    }
+
+    /* Instagram-style Google Login */
+    .google-section {
+      margin-top: 25px;
+      padding-top: 20px;
+      border-top: 1px solid #262626;
+    }
+
+    .divider {
+      text-align: center;
+      margin: 20px 0;
+      position: relative;
+      color: #8e8e8e;
+    }
+
+    .divider::before {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 0;
+      right: 0;
+      height: 1px;
+      background: #262626;
+    }
+
+    .divider span {
+      background: #000;
+      padding: 0 15px;
+      font-size: 0.9rem;
+    }
+
+    .google-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      background: #262626;
+      color: #fff;
+      border: 1px solid #363636;
+      border-radius: 8px;
+      padding: 15px 20px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      width: 100%;
+      font-size: 1rem;
+    }
+
+    .google-btn:hover {
+      background: #363636;
+      transform: translateY(-2px);
+    }
+
+    .google-btn img {
+      width: 24px;
+      height: 24px;
+    }
+
+    /* Loading states */
+    .loading {
+      position: relative;
+    }
+
+    .loading::after {
+      content: '';
+      position: absolute;
+      top: 50%;
+      right: 20px;
+      transform: translateY(-50%);
+      width: 20px;
+      height: 20px;
+      border: 2px solid transparent;
+      border-top: 2px solid #fff;
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+    }
+
+    @keyframes spin {
+      0% { transform: translateY(-50%) rotate(0deg); }
+      100% { transform: translateY(-50%) rotate(360deg); }
+    }
+
+    /* Success states */
+    .success {
+      background: linear-gradient(135deg, #28a745, #20c997) !important;
+    }
+
+    .error {
+      background: linear-gradient(135deg, #dc3545, #fd7e14) !important;
+    }
+
+    /* Responsive Design */
+    @media (max-width: 768px) {
+      .auth-container {
+        padding: 15px;
+        max-width: 380px;
+      }
+      
+      .glass-card {
+        padding: 30px 25px;
+      }
+      
+      .brand-logo h1 {
+        font-size: 2rem;
+      }
+    }
+
+    /* Hide/Show Forms */
+    .form-hidden {
+      display: none;
+    }
+
+    .form-visible {
+      display: block;
+      animation: fadeIn 0.3s ease-in-out;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body>
+  <!-- Background particles -->
+  <div class="bg-particles">
+    <div class="particle" style="left: 10%; top: 20%; animation-duration: 8s;"></div>
+    <div class="particle" style="left: 20%; top: 80%; animation-duration: 6s;"></div>
+    <div class="particle" style="left: 70%; top: 30%; animation-duration: 7s;"></div>
+    <div class="particle" style="left: 80%; top: 70%; animation-duration: 9s;"></div>
+    <div class="particle" style="left: 90%; top: 10%; animation-duration: 5s;"></div>
+  </div>
+
+  <div class="auth-container">
+    <div class="glass-card">
+      <!-- Brand Logo -->
+      <div class="brand-logo">
+        <h1><i class="fas fa-bolt me-2"></i>VibeX</h1>
+        <p class="brand-tagline">Create unforgettable experiences</p>
+      </div>
+
+      <!-- Register Form -->
+      <div id="registerForm" class="auth-form form-visible">
+        <h2><i class="fas fa-user-plus me-2"></i>Create Account</h2>
+        <form id="registerFormElement">
+          <div class="form-group">
+            <label class="form-label">
+              <i class="fas fa-user"></i>Full Name
+            </label>
+            <input type="text" id="registerName" class="form-control" placeholder="Enter your full name" required>
+          </div>
+          
+          <div class="form-group">
+            <label class="form-label">
+              <i class="fas fa-envelope"></i>Email Address
+            </label>
+            <input type="email" id="registerEmail" class="form-control" placeholder="your.email@example.com" required>
+          </div>
+          
+          <div class="form-group">
+            <label class="form-label">
+              <i class="fas fa-phone"></i>Phone Number
+            </label>
+            <input type="tel" id="registerPhone" class="form-control" placeholder="+91 98765 43210" required>
+          </div>
+          
+          <div class="form-group">
+            <label class="form-label">
+              <i class="fas fa-lock"></i>Password
+            </label>
+            <input type="password" id="registerPassword" class="form-control" placeholder="Create a strong password" required>
+          </div>
+          
+          <div class="form-group">
+            <label class="form-label">
+              <i class="fas fa-map-marker-alt"></i>Address
+            </label>
+            <div class="textarea-wrapper">
+              <textarea id="userAddress" class="form-control" rows="2" placeholder="Enter your address"></textarea>
+              <button type="button" class="location-btn" id="detectLocation" title="Detect Location">
+                <i class="fas fa-location-arrow"></i>
+              </button>
+            </div>
+            <small class="text-muted mt-1 d-block">
+              <i class="fas fa-info-circle me-1"></i>Click the location button to auto-detect
+            </small>
+          </div>
+          
+          <button type="submit" class="btn btn-primary">
+            <i class="fas fa-user-plus me-2"></i>Create Account
+          </button>
+        </form>
+
+        <div class="toggle-section">
+          <p class="mb-0">Already have an account? 
+            <a href="#" id="showLogin" class="toggle-link">Sign in here</a>
+          </p>
+        </div>
+      </div>
+
+      <!-- Login Form -->
+      <div id="loginForm" class="auth-form form-hidden">
+        <h2><i class="fas fa-sign-in-alt me-2"></i>Welcome Back</h2>
+        <form id="loginFormElement">
+          <div class="form-group">
+            <label class="form-label">
+              <i class="fas fa-envelope"></i>Email or Phone
+            </label>
+            <input type="text" id="loginEmail" class="form-control" placeholder="Enter your email or phone" required>
+          </div>
+          
+          <div class="form-group">
+            <label class="form-label">
+              <i class="fas fa-lock"></i>Password
+            </label>
+            <input type="password" id="loginPassword" class="form-control" placeholder="Enter your password" required>
+          </div>
+          
+          <button type="submit" class="btn btn-primary">
+            <i class="fas fa-sign-in-alt me-2"></i>Sign In
+          </button>
+        </form>
+
+        <div class="toggle-section">
+          <p class="mb-0">Don't have an account? 
+            <a href="#" id="showRegister" class="toggle-link">Create one here</a>
+          </p>
+        </div>
+      </div>
+
+      <!-- Google Login Section -->
+      <div class="google-section">
+        <div class="divider">
+          <span>or continue with</span>
+        </div>
+        <button class="google-btn" id="googleLogin">
+          <img src="https://www.svgrepo.com/show/355037/google.svg" alt="Google">
+          <span>Continue with Google</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="assets/js/app.js"></script>
+</body>
+</html>
+

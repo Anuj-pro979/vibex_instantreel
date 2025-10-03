@@ -1,0 +1,597 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VibeX - Dashboard</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://kit.fontawesome.com/4b3e8c9e5e.js" crossorigin="anonymous"></script>
+  <link href="assets/css/main.css" rel="stylesheet">
+  <script src="assets/js/config.js"></script>
+  <script src="assets/js/auth-session.js"></script>
+  <style>
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: #000000;
+      min-height: 100vh;
+      padding-top: 70px;
+      color: #fff;
+      margin: 0;
+    }
+
+    /* Instagram-style Navbar */
+    .glass-nav {
+      background: #000000;
+      border-bottom: 1px solid #262626;
+      backdrop-filter: blur(10px);
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+    }
+
+    .navbar-brand {
+      font-weight: 700;
+      font-size: 1.8rem;
+      background: linear-gradient(45deg, #ff6b35, #e91e63);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      text-decoration: none;
+    }
+
+    .nav-link {
+      color: #8e8e8e !important;
+      font-weight: 500;
+      transition: all 0.3s ease;
+      position: relative;
+    }
+
+    .nav-link:hover {
+      color: #fff !important;
+      transform: translateY(-1px);
+    }
+
+    .nav-link::after {
+      content: '';
+      position: absolute;
+      width: 0;
+      height: 2px;
+      bottom: 0;
+      left: 50%;
+      background-color: #0095f6;
+      transition: all 0.3s ease;
+      transform: translateX(-50%);
+    }
+
+    .nav-link:hover::after {
+      width: 80%;
+    }
+
+    /* User Profile Section */
+    .user-profile {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+    }
+
+    .user-name {
+      font-weight: 600;
+      color: #fff;
+    }
+
+    .notification-bell {
+      position: relative;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    .notification-bell:hover {
+      color: #ff3b3b !important;
+      transform: scale(1.1);
+    }
+
+    .notification-badge {
+      position: absolute;
+      top: -5px;
+      right: -5px;
+      background: #ff3b3b;
+      color: white;
+      border-radius: 50%;
+      width: 18px;
+      height: 18px;
+      font-size: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .user-avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      border: 2px solid transparent;
+      background: linear-gradient(45deg, #ff6b35, #e91e63);
+      background-clip: padding-box;
+      padding: 2px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    .user-avatar:hover {
+      transform: scale(1.05);
+    }
+
+    /* Hero Section */
+    .hero-section {
+      padding: 60px 0;
+    }
+
+    .location-badge {
+      background: rgba(0, 149, 246, 0.1);
+      border: 1px solid #0095f6;
+      border-radius: 20px;
+      padding: 8px 16px;
+      display: inline-block;
+      margin-bottom: 20px;
+      color: #0095f6;
+      font-size: 14px;
+      font-weight: 500;
+    }
+
+    .hero-title {
+      font-size: 3rem;
+      font-weight: 300;
+      line-height: 1.2;
+      margin-bottom: 30px;
+      color: #fff;
+    }
+
+    /* Instagram-style Buttons */
+    .glass-btn {
+      background: #262626;
+      border: 1px solid #363636;
+      border-radius: 8px;
+      padding: 12px 24px;
+      color: #fff;
+      font-weight: 600;
+      transition: all 0.3s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .glass-btn:hover {
+      background: #363636;
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+    }
+
+    .book-now-btn {
+      background: linear-gradient(45deg, #ff6b35, #e91e63);
+      color: #fff;
+      font-weight: 600;
+      border: none;
+      border-radius: 8px;
+      transition: all 0.3s ease;
+    }
+
+    .book-now-btn:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px rgba(255, 107, 53, 0.4);
+    }
+
+    /* Instagram-style Promo Card */
+    .promo-card {
+      background: linear-gradient(135deg, rgba(255, 107, 53, 0.1), rgba(233, 30, 99, 0.1));
+      backdrop-filter: blur(10px);
+      border-radius: 12px;
+      padding: 30px;
+      border: 1px solid #262626;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .promo-title {
+      font-size: 2.2rem;
+      font-weight: 600;
+      margin-bottom: 15px;
+      color: #fff;
+      position: relative;
+      z-index: 2;
+    }
+
+    .promo-subtitle {
+      font-size: 1.1rem;
+      color: #a8a8a8;
+      position: relative;
+      z-index: 2;
+    }
+
+    /* Instagram-style Discover Cards */
+    .discover-card {
+      position: relative;
+      min-width: 200px;
+      height: 250px;
+      border-radius: 12px;
+      overflow: hidden;
+      flex-shrink: 0;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+    }
+
+    .discover-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4);
+    }
+
+    .discover-card img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.4s ease;
+    }
+
+    .discover-card:hover img {
+      transform: scale(1.1);
+    }
+
+    .discover-overlay {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: linear-gradient(transparent, rgba(0, 0, 0, 0.8));
+      padding: 30px 20px 20px;
+      transform: translateY(0);
+      transition: all 0.3s ease;
+    }
+
+    .discover-title {
+      font-weight: 600;
+      font-size: 1.1rem;
+      color: white;
+      margin: 0;
+    }
+
+    .discover-subtitle {
+      font-size: 0.9rem;
+      color: rgba(255, 255, 255, 0.8);
+      margin-top: 5px;
+    }
+
+    /* Instagram-style Mobile Navigation */
+    .mobile-nav {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #000;
+      backdrop-filter: blur(20px);
+      border-radius: 25px;
+      display: flex;
+      gap: 30px;
+      padding: 15px 30px;
+      border: 1px solid #262626;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+    }
+
+    .mobile-nav a {
+      color: #8e8e8e;
+      font-size: 20px;
+      padding: 10px;
+      border-radius: 15px;
+      transition: all 0.3s ease;
+    }
+
+    .mobile-nav a:hover {
+      color: #0095f6;
+      background: rgba(0, 149, 246, 0.1);
+      transform: translateY(-2px);
+    }
+
+    /* Instagram-style Modal */
+    .modal-content {
+      background: #000;
+      backdrop-filter: blur(20px);
+      border-radius: 12px;
+      border: 1px solid #262626;
+      color: #fff;
+      box-shadow: 0 25px 50px rgba(0, 0, 0, 0.5);
+    }
+
+    .modal-header {
+      border-bottom: 1px solid #262626;
+      padding: 25px;
+    }
+
+    .modal-title {
+      font-weight: 600;
+      font-size: 1.5rem;
+      color: #fff;
+    }
+
+    .modal-body {
+      padding: 25px;
+    }
+
+    .form-label {
+      font-weight: 600;
+      margin-bottom: 8px;
+      color: #fff;
+    }
+
+    .form-control {
+      background: #262626;
+      border: 1px solid #363636;
+      border-radius: 8px;
+      color: #fff;
+      padding: 12px 15px;
+      transition: all 0.3s ease;
+    }
+
+    .form-control:focus {
+      background: #363636;
+      border-color: #0095f6;
+      box-shadow: 0 0 0 2px rgba(0, 149, 246, 0.2);
+      color: #fff;
+    }
+
+    .form-control::placeholder {
+      color: #8e8e8e;
+    }
+
+    .form-select {
+      background: #262626;
+      border: 1px solid #363636;
+      border-radius: 8px;
+      color: #fff;
+      padding: 12px 15px;
+    }
+
+    .form-select:focus {
+      background: #363636;
+      border-color: #0095f6;
+      box-shadow: 0 0 0 2px rgba(0, 149, 246, 0.2);
+      color: #fff;
+    }
+
+    .form-select option {
+      background: #262626;
+      color: #fff;
+    }
+
+    /* Success Animation */
+    @keyframes successPulse {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.05); }
+      100% { transform: scale(1); }
+    }
+
+    .success-animation {
+      animation: successPulse 0.6s ease-in-out;
+    }
+
+    /* Responsive Design */
+    @media (max-width: 768px) {
+      .hero-title {
+        font-size: 2.2rem;
+      }
+      
+      .promo-title {
+        font-size: 1.8rem;
+      }
+      
+      .discover-card {
+        min-width: 160px;
+        height: 200px;
+      }
+      
+      .user-profile {
+        gap: 10px;
+      }
+      
+      .navbar-brand {
+        font-size: 1.5rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  
+  <!-- Enhanced Navbar -->
+  <nav class="navbar navbar-expand-lg glass-nav fixed-top">
+    <div class="container-fluid">
+      <a class="navbar-brand" href="index.html">
+        <i class="fas fa-bolt me-2"></i>VibeX
+      </a>
+      <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+        <span class="text-light"><i class="fas fa-bars"></i></span>
+      </button>
+      <div class="collapse navbar-collapse justify-content-between" id="navbarNav">
+        <ul class="navbar-nav mx-auto">
+          <li class="nav-item">
+            <a class="nav-link" href="booking.html">
+              <i class="fas fa-calendar-check me-1"></i> Book Now
+            </a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="#">
+              <i class="fas fa-box me-1"></i> Packages
+            </a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="cart.html">
+              <i class="fas fa-wallet me-1"></i> My Wallet
+            </a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="#">
+              <i class="fas fa-cog me-1"></i> Settings
+            </a>
+          </li>
+        </ul>
+        <div class="user-profile">
+          <span class="user-name" id="userName">Hey, Guest</span>
+          <div class="notification-bell">
+            <i class="fas fa-bell text-light fs-5"></i>
+            <span class="notification-badge">3</span>
+          </div>
+          <img id="userAvatar" src="https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=100&h=100&fit=crop&crop=face" 
+               alt="Profile" class="user-avatar" onclick="showProfileMenu()">
+          <button id="btnLogout" class="btn btn-sm btn-outline-light ms-2">Logout</button>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Enhanced Hero Section -->
+  <section class="hero-section text-light">
+    <div class="container text-center">
+      <div class="location-badge">
+        <i class="fas fa-map-marker-alt me-2"></i>
+        <span class="text-danger fw-bold">Mumbai</span> 
+        <i class="fas fa-chevron-right ms-2"></i>
+      </div>
+      <h1 class="hero-title">
+        You are just in <br>
+        <span class="text-danger">the right place!</span>
+      </h1>
+      <p class="lead mb-4 opacity-75">Create unforgettable moments with professional event planning and instant content creation</p>
+      <div class="d-flex justify-content-center gap-3 mt-4 flex-wrap">
+        <button class="btn book-now-btn" onclick="window.location.href='booking.html'">
+          <i class="fas fa-calendar-check me-2"></i> Book Now
+        </button>
+        <button class="btn glass-btn">
+          <i class="fas fa-box me-2"></i> Packages
+        </button>
+        <button class="btn glass-btn" onclick="window.location.href='cart.html'">
+          <i class="fas fa-wallet me-2"></i> Wallet
+        </button>
+        <button class="btn glass-btn">
+          <i class="fas fa-cog me-2"></i> Settings
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Enhanced Promo Banner -->
+  <section class="promo-banner container mt-5">
+    <div class="promo-card text-light">
+      <h2 class="promo-title">
+        <i class="fas fa-video me-3"></i>
+        Reels Created<br>and Delivered on the Spot
+      </h2>
+      <p class="promo-subtitle mb-0">
+        Professional content creation with instant delivery for your special moments
+      </p>
+    </div>
+  </section>
+
+  <!-- Enhanced Discover Section -->
+  <section class="discover-section container mt-5 mb-5">
+    <h3 class="fw-bold text-light mb-4">
+      <i class="fas fa-compass me-3"></i>Discover with Vibe
+    </h3>
+    <div class="d-flex flex-row overflow-auto gap-4 pb-3">
+      <div class="discover-card">
+        <img src="https://images.unsplash.com/photo-1549317661-bd32c8ce0db2?w=400&h=300&fit=crop" alt="Car Delivery">
+        <div class="discover-overlay">
+          <h5 class="discover-title">Car Delivery</h5>
+          <p class="discover-subtitle">Premium vehicle experiences</p>
+        </div>
+      </div>
+      <div class="discover-card">
+        <img src="https://images.unsplash.com/photo-1530103862676-de8c9debad1d?w=400&h=300&fit=crop" alt="Party">
+        <div class="discover-overlay">
+          <h5 class="discover-title">Party Events</h5>
+          <p class="discover-subtitle">Unforgettable celebrations</p>
+        </div>
+      </div>
+      <div class="discover-card">
+        <img src="https://images.unsplash.com/photo-1511795409834-432f7b99f702?w=400&h=300&fit=crop" alt="Dream Delivery">
+        <div class="discover-overlay">
+          <h5 class="discover-title">Dream Delivery</h5>
+          <p class="discover-subtitle">Make dreams reality</p>
+        </div>
+      </div>
+      <div class="discover-card">
+        <img src="https://images.unsplash.com/photo-1519741497674-611481863552?w=400&h=300&fit=crop" alt="Wedding">
+        <div class="discover-overlay">
+          <h5 class="discover-title">Weddings</h5>
+          <p class="discover-subtitle">Perfect ceremonies</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Mobile Navigation -->
+  <nav class="mobile-nav d-lg-none">
+    <a href="index.html" title="Home"><i class="fas fa-home"></i></a>
+    <a href="cart.html" title="Wallet"><i class="fas fa-wallet"></i></a>
+    <a href="booking.html" title="Book"><i class="fas fa-calendar-check"></i></a>
+    <a href="#" title="Profile"><i class="fas fa-user"></i></a>
+  </nav>
+
+  <!-- Enhanced Modal -->
+  <div class="modal fade" id="bookNowModal" tabindex="-1" aria-labelledby="bookNowModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="bookNowModalLabel">
+            <i class="fas fa-star me-2"></i>Book Your Experience
+          </h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <form id="quickBookForm">
+            <div class="mb-3">
+              <label class="form-label">
+                <i class="fas fa-user me-2"></i>Full Name
+              </label>
+              <input type="text" class="form-control" placeholder="Enter your full name" required>
+            </div>
+            <div class="mb-3">
+              <label class="form-label">
+                <i class="fas fa-phone me-2"></i>Contact Number
+              </label>
+              <input type="tel" class="form-control" placeholder="+91 98765 43210" required>
+            </div>
+            <div class="mb-3">
+              <label class="form-label">
+                <i class="fas fa-envelope me-2"></i>Email Address
+              </label>
+              <input type="email" class="form-control" placeholder="your.email@example.com" required>
+            </div>
+            <div class="mb-3">
+              <label class="form-label">
+                <i class="fas fa-tags me-2"></i>Event Type
+              </label>
+              <select class="form-select" required>
+                <option value="">Select Event Type</option>
+                <option>Birthday Party</option>
+                <option>Wedding</option>
+                <option>Corporate Event</option>
+                <option>Anniversary</option>
+                <option>Other Celebration</option>
+              </select>
+            </div>
+            <div class="mb-3">
+              <label class="form-label">
+                <i class="fas fa-calendar me-2"></i>Event Date
+              </label>
+              <input type="date" class="form-control" required>
+            </div>
+            <button type="submit" class="btn book-now-btn w-100">
+              <i class="fas fa-check me-2"></i>Confirm Quick Booking
+            </button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="assets/js/app.js"></script>
+</body>
+</html>
+

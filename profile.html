@@ -1,0 +1,1254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VibeX - Creator Profile</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://kit.fontawesome.com/4b3e8c9e5e.js" crossorigin="anonymous"></script>
+  <link href="assets/css/main.css" rel="stylesheet">
+  <script src="assets/js/config.js"></script>
+  <script src="assets/js/auth-session.js"></script>
+  <style>
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: #000000;
+      min-height: 100vh;
+      color: #fff;
+      margin: 0;
+      padding: 0;
+    }
+
+    .profile-wrapper {
+      max-width: 935px;
+      margin: 0 auto;
+      padding: 0;
+      background: #000;
+    }
+
+    /* Instagram-style Header */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: #000;
+      border-bottom: 1px solid #262626;
+      padding: 16px 20px;
+      backdrop-filter: blur(10px);
+    }
+
+    .header-content {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      max-width: 935px;
+      margin: 0 auto;
+    }
+
+    .logo {
+      font-size: 24px;
+      font-weight: 700;
+      background: linear-gradient(45deg, #ff6b35, #e91e63);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      text-decoration: none;
+    }
+
+    .header-icons {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .header-btn {
+      background: none;
+      border: none;
+      color: #fff;
+      font-size: 20px;
+      cursor: pointer;
+      padding: 8px;
+      border-radius: 50%;
+      transition: all 0.2s ease;
+      position: relative;
+    }
+
+    .header-btn:hover {
+      background: #262626;
+      transform: scale(1.1);
+    }
+
+    .cart-counter {
+      position: absolute;
+      top: 2px;
+      right: 2px;
+      background: #e91e63;
+      color: white;
+      border-radius: 50%;
+      width: 16px;
+      height: 16px;
+      font-size: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+    }
+
+    /* Instagram-style Profile Header */
+    .profile-header {
+      background: #000;
+      padding: 30px 20px;
+      margin-bottom: 0;
+    }
+
+    .profile-content {
+      display: flex;
+      align-items: flex-start;
+      gap: 30px;
+      max-width: 935px;
+      margin: 0 auto;
+    }
+
+    .profile-avatar-container {
+      position: relative;
+      flex-shrink: 0;
+    }
+
+    .profile-avatar {
+      width: 150px;
+      height: 150px;
+      border-radius: 50%;
+      border: 3px solid transparent;
+      background: linear-gradient(45deg, #ff6b35, #e91e63, #ff6b35);
+      background-clip: padding-box;
+      padding: 3px;
+      object-fit: cover;
+    }
+
+    .profile-avatar::before {
+      content: '';
+      position: absolute;
+      top: -3px;
+      left: -3px;
+      right: -3px;
+      bottom: -3px;
+      background: linear-gradient(45deg, #ff6b35, #e91e63);
+      border-radius: 50%;
+      z-index: -1;
+    }
+
+    .profile-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .profile-name-section {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+
+    .profile-name {
+      font-size: 28px;
+      font-weight: 300;
+      color: #fff;
+      margin: 0;
+    }
+
+    .profile-actions {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .btn-follow {
+      background: #0095f6;
+      border: none;
+      color: white;
+      padding: 8px 24px;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 14px;
+      transition: all 0.3s ease;
+      cursor: pointer;
+    }
+
+    .btn-follow:hover {
+      background: #1877f2;
+    }
+
+    .btn-follow.following {
+      background: #262626;
+      border: 1px solid #262626;
+    }
+
+    .btn-follow.following:hover {
+      background: #363636;
+    }
+
+    .btn-book {
+      background: linear-gradient(45deg, #ff6b35, #e91e63);
+      border: none;
+      color: white;
+      padding: 8px 24px;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 14px;
+      transition: all 0.3s ease;
+      cursor: pointer;
+    }
+
+    .btn-book:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px rgba(255, 107, 53, 0.3);
+    }
+
+    .btn-cart {
+      background: #262626;
+      border: none;
+      color: white;
+      padding: 8px;
+      border-radius: 8px;
+      font-size: 18px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      position: relative;
+    }
+
+    .btn-cart:hover {
+      background: #363636;
+    }
+
+    .profile-stats {
+      display: flex;
+      gap: 40px;
+      margin-bottom: 20px;
+    }
+
+    .stat-item {
+      text-align: left;
+    }
+
+    .stat-number {
+      font-size: 16px;
+      font-weight: 600;
+      color: #fff;
+      margin: 0;
+    }
+
+    .stat-label {
+      font-size: 14px;
+      color: #a8a8a8;
+      margin: 0;
+    }
+
+    .profile-bio {
+      margin-bottom: 20px;
+    }
+
+    .profile-bio-text {
+      font-size: 14px;
+      color: #fff;
+      line-height: 1.5;
+      margin: 0 0 8px 0;
+    }
+
+    .profile-categories {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+
+    .category-tag {
+      background: linear-gradient(45deg, #ff6b35, #e91e63);
+      color: white;
+      padding: 4px 12px;
+      border-radius: 12px;
+      font-size: 12px;
+      font-weight: 500;
+    }
+
+    .profile-pricing {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+
+    .price-tag {
+      background: linear-gradient(45deg, #ff6b35, #e91e63);
+      color: white;
+      padding: 6px 16px;
+      border-radius: 16px;
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .rating-display {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      color: #fff;
+      font-size: 14px;
+    }
+
+    .rating-stars {
+      color: #ffd700;
+    }
+
+    /* Instagram-style Content Tabs */
+    .content-tabs {
+      background: #000;
+      padding: 0;
+      margin-bottom: 0;
+      border: none;
+    }
+
+    .tab-nav {
+      display: flex;
+      justify-content: center;
+      border-bottom: 1px solid #262626;
+      margin-bottom: 0;
+    }
+
+    .tab-btn {
+      background: none;
+      border: none;
+      color: #8e8e8e;
+      padding: 16px 0;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      position: relative;
+      font-size: 14px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin: 0 30px;
+    }
+
+    .tab-btn.active {
+      color: #fff;
+    }
+
+    .tab-btn.active::after {
+      content: '';
+      position: absolute;
+      bottom: -1px;
+      left: 0;
+      right: 0;
+      height: 1px;
+      background: #fff;
+    }
+
+    .tab-btn:hover {
+      color: #fff;
+    }
+
+    .tab-content {
+      display: none;
+      padding: 0;
+    }
+
+    .tab-content.active {
+      display: block;
+    }
+
+    /* Instagram-style Content Grid */
+    .content-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 3px;
+      max-width: 935px;
+      margin: 0 auto;
+    }
+
+    .content-item {
+      width: 100%;
+      aspect-ratio: 1;
+      object-fit: cover;
+      cursor: pointer;
+      transition: opacity 0.3s ease;
+      background: #262626;
+    }
+
+    .content-item:hover {
+      opacity: 0.8;
+    }
+
+    .video-thumb {
+      position: relative;
+      cursor: pointer;
+      background: #262626;
+      aspect-ratio: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .play-overlay {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(0, 0, 0, 0.5);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      transition: opacity 0.3s ease;
+    }
+
+    .video-thumb:hover .play-overlay {
+      opacity: 1;
+    }
+
+    .play-btn {
+      width: 40px;
+      height: 40px;
+      background: rgba(255, 255, 255, 0.9);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      color: #000;
+    }
+
+    .video-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    /* Instagram-style Availability */
+    .availability-calendar {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+      gap: 8px;
+      padding: 20px;
+      max-width: 935px;
+      margin: 0 auto;
+    }
+
+    .calendar-day {
+      background: #262626;
+      border: 1px solid #363636;
+      border-radius: 8px;
+      padding: 16px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    .calendar-day.available {
+      border-color: #0095f6;
+      background: rgba(0, 149, 246, 0.1);
+    }
+
+    .calendar-day.available:hover {
+      background: rgba(0, 149, 246, 0.2);
+      transform: translateY(-1px);
+    }
+
+    .day-date {
+      font-weight: 600;
+      margin-bottom: 8px;
+      color: #fff;
+      font-size: 14px;
+    }
+
+    .time-slots {
+      font-size: 12px;
+      color: #a8a8a8;
+    }
+
+    .time-slot {
+      display: block;
+      background: rgba(0, 149, 246, 0.2);
+      color: #0095f6;
+      padding: 4px 8px;
+      border-radius: 6px;
+      margin: 4px 0;
+      font-size: 11px;
+    }
+
+    /* Instagram-style Reviews */
+    .review-item {
+      background: #000;
+      border-bottom: 1px solid #262626;
+      padding: 16px 20px;
+      max-width: 935px;
+      margin: 0 auto;
+    }
+
+    .review-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+
+    .review-author {
+      font-weight: 600;
+      color: #fff;
+      font-size: 14px;
+    }
+
+    .review-date {
+      font-size: 12px;
+      color: #a8a8a8;
+    }
+
+    .review-rating {
+      color: #ffd700;
+      margin-bottom: 8px;
+      font-size: 14px;
+    }
+
+    .review-text {
+      color: #fff;
+      line-height: 1.4;
+      font-size: 14px;
+    }
+
+    /* Instagram-style Modal */
+    .booking-modal .form-control,
+    .booking-modal .form-select {
+      background: #262626;
+      border: 1px solid #363636;
+      color: #fff;
+      border-radius: 8px;
+    }
+
+    .booking-modal .form-control:focus,
+    .booking-modal .form-select:focus {
+      background: #363636;
+      border-color: #0095f6;
+      color: #fff;
+      box-shadow: 0 0 0 2px rgba(0, 149, 246, 0.2);
+    }
+
+    .booking-modal .form-control::placeholder {
+      color: #8e8e8e;
+    }
+
+    .booking-modal .form-label {
+      color: #fff;
+      font-weight: 600;
+      font-size: 14px;
+    }
+
+    .booking-modal .modal-content {
+      background: #000;
+      border: 1px solid #262626;
+      border-radius: 12px;
+    }
+
+    .booking-modal .modal-header {
+      border-bottom: 1px solid #262626;
+    }
+
+    .booking-modal .modal-title {
+      color: #fff;
+      font-weight: 600;
+    }
+
+    .btn-close {
+      filter: invert(1);
+      opacity: 0.7;
+    }
+
+    .btn-close:hover {
+      opacity: 1;
+    }
+
+    /* Mobile Responsive */
+    @media (max-width: 768px) {
+      .profile-content {
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+        gap: 20px;
+      }
+
+      .profile-avatar {
+        width: 120px;
+        height: 120px;
+      }
+
+      .profile-name-section {
+        justify-content: center;
+        flex-direction: column;
+        gap: 16px;
+      }
+
+      .profile-name {
+        font-size: 24px;
+      }
+
+      .profile-actions {
+        justify-content: center;
+      }
+
+      .profile-stats {
+        justify-content: center;
+        gap: 30px;
+      }
+
+      .tab-btn {
+        margin: 0 15px;
+        font-size: 12px;
+      }
+
+      .content-grid {
+        grid-template-columns: repeat(3, 1fr);
+        gap: 2px;
+      }
+
+      .availability-calendar {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 8px;
+        padding: 16px;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .profile-avatar {
+        width: 100px;
+        height: 100px;
+      }
+
+      .profile-name {
+        font-size: 20px;
+      }
+
+      .profile-stats {
+        gap: 20px;
+      }
+
+      .stat-number {
+        font-size: 14px;
+      }
+
+      .stat-label {
+        font-size: 12px;
+      }
+
+      .tab-btn {
+        margin: 0 10px;
+        font-size: 11px;
+      }
+
+      .content-grid {
+        gap: 1px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="profile-wrapper">
+    <!-- Header -->
+    <div class="app-header">
+      <div class="header-content">
+        <a href="booking.html" class="logo">
+          <i class="fas fa-arrow-left me-2"></i>VibeX
+        </a>
+        <div class="header-icons">
+          <button class="header-btn" id="btnCart" title="View cart">
+            <i class="bi bi-bag"></i>
+            <span class="cart-counter d-none" id="cartCounter">0</span>
+          </button>
+          <div id="miniUser" style="display:flex;align-items:center;gap:8px;margin-left:8px">
+            <span id="miniUserName" style="font-weight:600;color:#fff">Guest</span>
+            <button id="miniLogout" class="btn btn-sm btn-outline-light">Logout</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Instagram-style Profile Header -->
+    <div class="profile-header">
+      <div class="profile-content">
+        <div class="profile-avatar-container">
+          <img id="profileAvatar" src="https://i.pravatar.cc/150?img=32" alt="Profile" class="profile-avatar">
+        </div>
+        
+        <div class="profile-info">
+          <div class="profile-name-section">
+            <h1 id="profileName" class="profile-name">Derrick B. Bendel</h1>
+            <div class="profile-actions">
+              <button id="btnBookNow" class="btn-book">
+                <i class="bi bi-calendar-check me-2"></i>Book Now
+              </button>
+              <button id="btnFollow" class="btn-follow">
+                <i class="bi bi-person-plus me-2"></i>Follow
+              </button>
+              <button id="btnCart" class="btn-cart" title="View cart">
+                <i class="bi bi-bag"></i>
+                <span class="cart-counter d-none" id="cartCounter">0</span>
+              </button>
+            </div>
+          </div>
+          
+          <div class="profile-stats">
+            <div class="stat-item">
+              <div id="statProjects" class="stat-number">127</div>
+              <div class="stat-label">projects</div>
+            </div>
+            <div class="stat-item">
+              <div id="statFollowers" class="stat-number">2.3K</div>
+              <div class="stat-label">followers</div>
+            </div>
+            <div class="stat-item">
+              <div id="statFollowing" class="stat-number">128</div>
+              <div class="stat-label">following</div>
+            </div>
+          </div>
+          
+          <div class="profile-bio">
+            <p class="profile-bio-text">Professional reel creator specializing in cinematic storytelling and lifestyle content. Available for collaborations.</p>
+            <div class="profile-categories">
+              <span class="category-tag">Cinematic</span>
+              <span class="category-tag">Lifestyle</span>
+            </div>
+          </div>
+          
+          <div class="profile-pricing">
+            <span class="price-tag">₹2,500</span>
+            <div class="rating-display">
+              <span class="rating-stars">★</span>
+              <span id="statRating">4.8 (127 reviews)</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Instagram-style Content Tabs -->
+    <div class="content-tabs">
+      <div class="tab-nav">
+        <button id="tabReels" class="tab-btn active">
+          <i class="bi bi-play-square"></i>Reels
+        </button>
+        <button id="tabPhotos" class="tab-btn">
+          <i class="bi bi-grid-3x3-gap"></i>Photos
+        </button>
+        <button id="tabReviews" class="tab-btn">
+          <i class="bi bi-star"></i>Reviews
+        </button>
+        <button id="tabAvailability" class="tab-btn">
+          <i class="bi bi-calendar-check"></i>Availability
+        </button>
+      </div>
+      
+      <!-- Reels Tab -->
+      <div id="sectionReels" class="tab-content active">
+        <div id="reelsGrid" class="content-grid">
+          <!-- Reels will be populated by JavaScript -->
+        </div>
+      </div>
+      
+      <!-- Photos Tab -->
+      <div id="sectionPhotos" class="tab-content">
+        <div id="photosGrid" class="content-grid">
+          <!-- Photos will be populated by JavaScript -->
+        </div>
+      </div>
+      
+      <!-- Reviews Tab -->
+      <div id="sectionReviews" class="tab-content">
+        <div id="reviewsList">
+          <!-- Reviews will be populated by JavaScript -->
+        </div>
+      </div>
+      
+      <!-- Availability Tab -->
+      <div id="sectionAvailability" class="tab-content">
+        <div id="availabilityCalendar" class="availability-calendar">
+          <!-- Availability will be populated by JavaScript -->
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Booking Modal -->
+  <div class="modal fade booking-modal" id="bookingModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title">
+            <i class="bi bi-calendar-check me-2"></i>Book Creator
+          </h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <form id="bookingForm">
+            <div class="row g-3">
+              <div class="col-md-6">
+                <label class="form-label">Date</label>
+                <input type="date" id="bookingDate" class="form-control" required>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label">Time Slot</label>
+                <select id="bookingTime" class="form-select" required>
+                  <option value="">Choose time slot</option>
+                </select>
+              </div>
+              <div class="col-12">
+                <label class="form-label">Location</label>
+                <input type="text" id="bookingLocation" class="form-control" placeholder="Enter shoot location" required>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label">Duration</label>
+                <select id="bookingDuration" class="form-select" required>
+                  <option value="2">2 hours</option>
+                  <option value="4">4 hours</option>
+                  <option value="8">Full day</option>
+                </select>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label">Event Type</label>
+                <select id="bookingType" class="form-select">
+                  <option value="wedding">Wedding</option>
+                  <option value="corporate">Corporate</option>
+                  <option value="personal">Personal</option>
+                  <option value="other">Other</option>
+                </select>
+              </div>
+              <div class="col-12">
+                <label class="form-label">Special Notes</label>
+                <textarea id="bookingNotes" class="form-control" rows="3" placeholder="Any special requirements or notes..."></textarea>
+              </div>
+            </div>
+          </form>
+        </div>
+        <div class="modal-footer border-0">
+          <button class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+          <button class="btn btn-outline-primary" id="btnSaveToCart">Save to Cart</button>
+          <button class="btn btn-primary" id="btnConfirmBooking">Book Now</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Media Viewer Modal -->
+  <div class="modal fade" id="mediaModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title">Media Viewer</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body text-center" id="mediaViewer">
+          <!-- Media content will be populated by JavaScript -->
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="assets/js/app.js"></script>
+  
+  <script>
+    // Profile page specific functionality
+    let currentMaker = null;
+    let currentTab = 'reels';
+
+    document.addEventListener('DOMContentLoaded', function() {
+      // Get maker ID from URL
+      const urlParams = new URLSearchParams(window.location.search);
+      const makerId = urlParams.get('id') || 'm1'; // Default to first maker
+      
+      // Load maker profile
+      loadProfile(makerId);
+      
+      // Setup event listeners
+      setupEventListeners();
+    });
+
+    async function loadProfile(makerId) {
+      try {
+        currentMaker = await dataService.getMakerById(makerId);
+        if (!currentMaker) {
+          alert('Creator not found');
+          return;
+        }
+        
+        renderProfile(currentMaker);
+        switchTab('reels');
+      } catch (error) {
+        console.error('Failed to load profile:', error);
+        alert('Failed to load creator profile');
+      }
+    }
+
+    function renderProfile(maker) {
+      // Update profile info
+      document.getElementById('profileName').textContent = maker.name;
+      document.getElementById('profileAvatar').src = maker.avatar;
+      document.getElementById('statProjects').textContent = maker.projects;
+      document.getElementById('statRating').textContent = `${maker.rating.toFixed(1)} (${maker.reviews.length} reviews)`;
+      document.getElementById('statFollowers').textContent = formatNumber(maker.followers);
+      
+      // Update pricing display
+      const priceTag = document.querySelector('.price-tag');
+      if (priceTag) {
+        priceTag.textContent = `₹${maker.price.toLocaleString()}`;
+      }
+      
+      // Update categories
+      const categoriesContainer = document.querySelector('.profile-categories');
+      if (categoriesContainer && maker.style) {
+        const categories = maker.style.split('•').map(cat => cat.trim());
+        categoriesContainer.innerHTML = categories.map(cat => 
+          `<span class="category-tag">${cat}</span>`
+        ).join('');
+      }
+    }
+
+    function setupEventListeners() {
+      // Tab switching
+      document.getElementById('tabReels').addEventListener('click', () => switchTab('reels'));
+      document.getElementById('tabPhotos').addEventListener('click', () => switchTab('photos'));
+      document.getElementById('tabReviews').addEventListener('click', () => switchTab('reviews'));
+      document.getElementById('tabAvailability').addEventListener('click', () => switchTab('availability'));
+
+      // Action buttons
+      document.getElementById('btnBookNow').addEventListener('click', () => openBookingModal());
+      document.getElementById('btnFollow').addEventListener('click', toggleFollow);
+      document.getElementById('btnCart').addEventListener('click', showCartModal);
+
+      // Booking modal
+      document.getElementById('btnConfirmBooking').addEventListener('click', confirmBooking);
+      document.getElementById('btnSaveToCart').addEventListener('click', saveToCart);
+
+      // Date change handler
+      document.getElementById('bookingDate')?.addEventListener('change', updateTimeSlots);
+    }
+
+    function switchTab(tab) {
+      // Update tab buttons
+      document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+      document.getElementById(`tab${tab.charAt(0).toUpperCase()}${tab.slice(1)}`).classList.add('active');
+
+      // Show/hide sections
+      document.querySelectorAll('.tab-content').forEach(section => section.classList.remove('active'));
+      document.getElementById(`section${tab.charAt(0).toUpperCase()}${tab.slice(1)}`).classList.add('active');
+
+      currentTab = tab;
+      renderTabContent(tab);
+    }
+
+    function renderTabContent(tab) {
+      if (!currentMaker) return;
+
+      switch (tab) {
+        case 'reels':
+          renderReels(currentMaker.reels);
+          break;
+        case 'photos':
+          renderPhotos(currentMaker.photos);
+          break;
+        case 'reviews':
+          renderReviews(currentMaker.reviews);
+          break;
+        case 'availability':
+          renderAvailability(currentMaker.availability);
+          break;
+      }
+    }
+
+    function renderReels(reels) {
+      const container = document.getElementById('reelsGrid');
+      if (!container) return;
+
+      container.innerHTML = '';
+
+      if (!reels.length) {
+        container.innerHTML = '<div class="text-muted text-center">No reels available</div>';
+        return;
+      }
+
+      reels.forEach(reel => {
+        const reelDiv = document.createElement('div');
+        reelDiv.className = 'video-thumb';
+        reelDiv.innerHTML = `
+          <img src="${reel.thumb}" class="content-item" alt="${reel.title}">
+          <div class="play-overlay">
+            <div class="play-btn">
+              <i class="bi bi-play-fill"></i>
+            </div>
+          </div>
+        `;
+        
+        reelDiv.addEventListener('click', () => openMediaViewer('video', reel));
+        container.appendChild(reelDiv);
+      });
+    }
+
+    function renderPhotos(photos) {
+      const container = document.getElementById('photosGrid');
+      if (!container) return;
+
+      container.innerHTML = '';
+
+      if (!photos.length) {
+        container.innerHTML = '<div class="text-muted text-center">No photos available</div>';
+        return;
+      }
+
+      photos.forEach(photo => {
+        const img = document.createElement('img');
+        img.className = 'content-item';
+        img.src = photo.src;
+        img.alt = 'Portfolio photo';
+        img.addEventListener('click', () => openMediaViewer('image', photo));
+        container.appendChild(img);
+      });
+    }
+
+    function renderReviews(reviews) {
+      const container = document.getElementById('reviewsList');
+      if (!container) return;
+
+      container.innerHTML = '';
+
+      if (!reviews.length) {
+        container.innerHTML = '<div class="text-muted text-center">No reviews yet</div>';
+        return;
+      }
+
+      reviews.forEach(review => {
+        const reviewDiv = document.createElement('div');
+        reviewDiv.className = 'review-item';
+        reviewDiv.innerHTML = `
+          <div class="review-header">
+            <div class="review-author">${review.author}</div>
+            <div class="review-date">${utils.formatDate(review.date)}</div>
+          </div>
+          <div class="review-rating">${'★'.repeat(review.rating)}${'☆'.repeat(5-review.rating)}</div>
+          <div class="review-text">${review.text}</div>
+        `;
+        container.appendChild(reviewDiv);
+      });
+    }
+
+    function renderAvailability(availability) {
+      const container = document.getElementById('availabilityCalendar');
+      if (!container) return;
+
+      container.innerHTML = '';
+
+      if (!availability || availability.length === 0) {
+        container.innerHTML = '<div class="text-muted text-center">No availability scheduled</div>';
+        return;
+      }
+
+      availability.forEach(block => {
+        const startDate = new Date(block.fromDate);
+        const endDate = new Date(block.toDate);
+        
+        // Show first few days of availability
+        for (let d = new Date(startDate); d <= endDate && container.children.length < 6; d.setDate(d.getDate() + 1)) {
+          const dayCard = document.createElement('div');
+          dayCard.className = 'calendar-day available';
+          dayCard.innerHTML = `
+            <div class="day-date">${utils.formatDate(d)}</div>
+            <div class="time-slots">
+              ${block.slots.map(slot => 
+                `<span class="time-slot">${slot}</span>`
+              ).join('')}
+            </div>
+          `;
+          
+          dayCard.addEventListener('click', () => {
+            selectAvailabilitySlot(d.toISOString().split('T')[0], block.slots[0]);
+          });
+          
+          container.appendChild(dayCard);
+        }
+      });
+    }
+
+    function selectAvailabilitySlot(date, time) {
+      // Pre-fill booking modal with selected slot
+      openBookingModal();
+      setTimeout(() => {
+        document.getElementById('bookingDate').value = date;
+        updateTimeSlots();
+        setTimeout(() => {
+          document.getElementById('bookingTime').value = time;
+        }, 100);
+      }, 100);
+    }
+
+    function openMediaViewer(type, media) {
+      const viewer = document.getElementById('mediaViewer');
+      if (!viewer) return;
+
+      if (type === 'video') {
+        viewer.innerHTML = `
+          <video controls class="img-fluid rounded" style="max-height: 80vh;">
+            <source src="${media.src}" type="video/mp4">
+            Your browser does not support the video tag.
+          </video>
+          <div class="text-center mt-2">
+            <h6 class="text-white">${media.title}</h6>
+          </div>
+        `;
+      } else {
+        viewer.innerHTML = `
+          <img src="${media.src}" class="img-fluid rounded" style="max-height: 80vh;" alt="Portfolio image">
+        `;
+      }
+
+      const modal = new bootstrap.Modal(document.getElementById('mediaModal'));
+      modal.show();
+    }
+
+    function openBookingModal() {
+      const modal = new bootstrap.Modal(document.getElementById('bookingModal'));
+      modal.show();
+    }
+
+    function updateTimeSlots() {
+      if (!currentMaker) return;
+      
+      const selectedDate = document.getElementById('bookingDate').value;
+      const timeSelect = document.getElementById('bookingTime');
+      
+      if (!selectedDate || !timeSelect) return;
+      
+      timeSelect.innerHTML = '<option value="">Choose time slot</option>';
+      
+      const availabilityBlock = currentMaker.availability.find(block => {
+        const start = new Date(block.fromDate);
+        const end = new Date(block.toDate);
+        const selected = new Date(selectedDate);
+        return selected >= start && selected <= end;
+      });
+      
+      if (availabilityBlock) {
+        availabilityBlock.slots.forEach(slot => {
+          const option = document.createElement('option');
+          option.value = slot;
+          option.textContent = slot;
+          timeSelect.appendChild(option);
+        });
+      }
+    }
+
+    function confirmBooking() {
+      const formData = getBookingFormData();
+      
+      if (!validateBookingForm(formData)) return;
+      
+      // Simulate booking API call
+      alert(`Booking confirmed with ${currentMaker.name} for ${utils.formatDate(formData.date)} at ${formData.time}. Total: ₹${formData.price}`);
+      
+      const modal = bootstrap.Modal.getInstance(document.getElementById('bookingModal'));
+      if (modal) modal.hide();
+    }
+
+    function saveToCart() {
+      const formData = getBookingFormData();
+      
+      if (!validateBookingForm(formData)) return;
+      
+      const cartItem = {
+        makerId: currentMaker.id,
+        makerName: currentMaker.name,
+        makerAvatar: currentMaker.avatar,
+        date: formData.date,
+        time: formData.time,
+        location: formData.location,
+        duration: formData.duration,
+        price: formData.price,
+        addedAt: new Date().toISOString()
+      };
+      
+      appState.addToCart(cartItem);
+      
+      const modal = bootstrap.Modal.getInstance(document.getElementById('bookingModal'));
+      if (modal) modal.hide();
+      
+      alert('Added to cart successfully!');
+    }
+
+    function getBookingFormData() {
+      const duration = parseInt(document.getElementById('bookingDuration').value || 2);
+      
+      return {
+        date: document.getElementById('bookingDate').value,
+        time: document.getElementById('bookingTime').value,
+        location: document.getElementById('bookingLocation').value,
+        duration,
+        type: document.getElementById('bookingType').value,
+        notes: document.getElementById('bookingNotes').value,
+        price: calculatePrice(currentMaker.price, duration)
+      };
+    }
+
+    function validateBookingForm(formData) {
+      if (!formData.date || !formData.time || !formData.location) {
+        alert('Please fill in all required fields.');
+        return false;
+      }
+      return true;
+    }
+
+    function calculatePrice(basePrice, duration) {
+      const multipliers = { 2: 1, 4: 1.8, 8: 3.2 };
+      return Math.floor(basePrice * (multipliers[duration] || 1));
+    }
+
+    function toggleFollow() {
+      const btn = document.getElementById('btnFollow');
+      const isFollowing = btn.classList.contains('following');
+      
+      if (isFollowing) {
+        btn.innerHTML = '<i class="bi bi-person-plus me-2"></i>Follow';
+        btn.classList.remove('following');
+        alert('Unfollowed');
+      } else {
+        btn.innerHTML = '<i class="bi bi-person-check me-2"></i>Following';
+        btn.classList.add('following');
+        alert('Following');
+      }
+    }
+
+    function showCartModal() {
+      const cart = JSON.parse(localStorage.getItem('cart') || '[]');
+      
+      if (cart.length === 0) {
+        alert('Your cart is empty');
+        return;
+      }
+
+      // Simple cart display - can be enhanced with modal
+      const cartList = cart.map((item, index) => 
+        `${index + 1}. ${item.makerName} - ${utils.formatDate(item.date)} at ${item.time}`
+      ).join('\n');
+      
+      alert(`Your Cart:\n\n${cartList}\n\nTotal: ₹${cart.reduce((sum, item) => sum + item.price, 0).toLocaleString()}`);
+    }
+
+    function formatNumber(num) {
+      if (num >= 1000000) {
+        return (num / 1000000).toFixed(1) + 'M';
+      } else if (num >= 1000) {
+        return (num / 1000).toFixed(1) + 'K';
+      }
+      return num.toString();
+    }
+  </script>
+</body>
+</html>
+

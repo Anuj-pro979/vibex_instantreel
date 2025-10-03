@@ -1,0 +1,622 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>VibeX — Discover Creators</title>
+
+  <!-- Bootstrap -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <!-- Icons -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+  <link href="assets/css/main.css" rel="stylesheet">
+  <script src="assets/js/config.js"></script>
+  <script src="assets/js/auth-session.js"></script>
+</head>
+<body>
+  <!-- Header -->
+  <div class="app-header">
+    <div class="header-content">
+      <a href="index.html" class="logo">VibeX</a>
+      
+      <div class="header-icons">
+        <button class="header-btn" id="btnNearby" title="Find nearby creators">
+          <i class="bi bi-compass"></i>
+        </button>
+        <button class="header-btn" id="btnOpenSchedule" title="Set schedule">
+          <i class="bi bi-heart"></i>
+        </button>
+        <button class="header-btn" id="btnCart" title="View cart">
+          <i class="bi bi-bag"></i>
+          <span class="cart-counter d-none" id="cartCounter">0</span>
+        </button>
+        <button class="header-btn" id="btnMenu" title="Menu">
+          <i class="bi bi-list"></i>
+        </button>
+        <div id="miniUser" style="display:flex;align-items:center;gap:8px;margin-left:8px">
+          <span id="miniUserName" style="font-weight:600;color:#fff">Guest</span>
+          <button id="miniLogout" class="btn btn-sm btn-outline-light">Logout</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Search Bar -->
+  <div class="search-section">
+    <div class="search-container">
+      <i class="bi bi-search search-icon"></i>
+      <input type="text" class="search-input" id="searchInput" placeholder="Search creators...">
+    </div>
+  </div>
+
+  <!-- Filter Chips -->
+  <div class="filters-section">
+    <div class="filters-container">
+      <div class="filters-scroll">
+        <div class="filter-chip active" data-filter="all">All</div>
+        <div class="filter-chip" data-filter="business">Business</div>
+        <div class="filter-chip" data-filter="nearby">Nearby</div>
+        <div class="filter-chip" data-filter="top-rated">Top Rated</div>
+        <div class="filter-chip" data-filter="available">Available Now</div>
+        <div class="filter-chip" data-filter="cinematic">Cinematic</div>
+        <div class="filter-chip" data-filter="lifestyle">Lifestyle</div>
+        <div class="filter-chip" data-filter="product">Product</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Quick Filters (Hidden on Desktop) -->
+  <div class="quick-filters">
+    <div class="filter-controls">
+      <select class="filter-select" id="ratingFilter">
+        <option value="0">Any Rating</option>
+        <option value="4">4★ & up</option>
+        <option value="4.5">4.5★ & up</option>
+      </select>
+      
+      <select class="filter-select" id="radiusFilter">
+        <option value="0">Any Distance</option>
+        <option value="5">Within 5 km</option>
+        <option value="15">Within 15 km</option>
+        <option value="25">Within 25 km</option>
+      </select>
+      
+      <input type="date" class="filter-select" id="dateFilter" title="Filter by date">
+      
+      <button class="filter-select" id="btnClear" style="background: var(--accent-orange); color: white; border: none;">
+        Clear All
+      </button>
+    </div>
+  </div>
+
+  <!-- Applied Filters -->
+  <div class="applied-filters" id="appliedFilters">
+    <div class="chip">No filters applied — showing all creators</div>
+  </div>
+  
+  <div class="applied-filters">
+    <div class="schedule-summary d-none" id="scheduleSummary"></div>
+  </div>
+
+  <!-- Main Content -->
+  <div class="main-content">
+    <div class="makers-grid" id="makersGrid">
+      <!-- Loading state -->
+      <div class="loading-card">
+        <div class="d-flex align-items-center gap-3 mb-3">
+          <div class="skeleton" style="width: 48px; height: 48px; border-radius: 50%;"></div>
+          <div class="flex-grow-1">
+            <div class="skeleton mb-2" style="height: 16px; width: 140px;"></div>
+            <div class="skeleton mb-2" style="height: 14px; width: 100px;"></div>
+            <div class="skeleton" style="height: 12px; width: 80px;"></div>
+          </div>
+          <div class="skeleton" style="height: 14px; width: 60px;"></div>
+        </div>
+        <div class="skeleton mb-2" style="height: 12px; width: 120px;"></div>
+        <div class="skeleton mb-3" style="height: 12px; width: 200px;"></div>
+        <div class="d-flex gap-2">
+          <div class="skeleton" style="height: 36px; flex: 1;"></div>
+          <div class="skeleton" style="height: 36px; flex: 1;"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Floating Action Button -->
+  <button class="fab" id="fabCreate">
+    <i class="bi bi-plus"></i>
+  </button>
+
+  <!-- Schedule Modal -->
+  <div class="modal fade" id="scheduleModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title">
+            <i class="bi bi-calendar-check me-2"></i>Set Your Schedule
+          </h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label class="form-label">Date</label>
+              <input type="date" class="form-control" id="schedDate">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Time</label>
+              <input type="time" class="form-control" id="schedTime">
+            </div>
+            <div class="col-12">
+              <label class="form-label">Location</label>
+              <div class="input-group">
+                <input type="text" class="form-control" id="schedLocation" placeholder="Enter location">
+                <button class="btn btn-outline-secondary" type="button" id="btnUseLocation">
+                  <i class="bi bi-geo-alt"></i>
+                </button>
+              </div>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Search Radius (km)</label>
+              <select class="form-select" id="schedRadius">
+                <option value="5">5 km</option>
+                <option value="15">15 km</option>
+                <option value="25">25 km</option>
+                <option value="50">50 km</option>
+              </select>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Minimum Rating</label>
+              <select class="form-select" id="schedRating">
+                <option value="0">Any Rating</option>
+                <option value="3">3★ & up</option>
+                <option value="4">4★ & up</option>
+                <option value="4.5">4.5★ & up</option>
+              </select>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer border-0">
+          <button class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+          <button class="btn btn-primary" id="btnSaveSchedule">Save Schedule</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Order Modal -->
+  <div class="modal fade" id="orderModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title">
+            <i class="bi bi-calendar-check me-2"></i>Quick Book Creator
+          </h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body" id="orderModalBody">
+          <!-- Content populated by JavaScript -->
+        </div>
+        <div class="modal-footer border-0">
+          <button class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+          <button class="btn btn-outline-primary" id="btnAddToCart">Add to Cart</button>
+          <button class="btn btn-primary" id="btnBookNow">Book Now</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Cart Modal -->
+  <div class="modal fade" id="cartModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title">
+            <i class="bi bi-bag me-2"></i>Your Cart
+          </h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body" id="cartModalBody">
+          <!-- Cart content populated by JavaScript -->
+        </div>
+        <div class="modal-footer border-0">
+          <button class="btn btn-secondary" data-bs-dismiss="modal">Continue Shopping</button>
+          <button class="btn btn-primary" id="btnCheckout">Proceed to Checkout</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Scripts -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="assets/js/app.js"></script>
+  
+  <script>
+    // Booking page specific functionality
+    document.addEventListener('DOMContentLoaded', function() {
+      // Load makers and render them
+      loadMakers();
+      
+      // Wire checkout button to cart page and enforce login
+      document.getElementById('btnCheckout')?.addEventListener('click', function() {
+        if (window.AuthSession && !AuthSession.get()) {
+          // redirect to login and preserve return path
+          window.location.href = 'login.html?return=cart.html';
+          return;
+        }
+        // Navigate to cart page
+        window.location.href = 'cart.html';
+      });
+
+      // Add click-to-profile functionality
+      document.addEventListener('click', function(e) {
+        if (e.target.closest('.maker-card')) {
+          const card = e.target.closest('.maker-card');
+          const makerId = card.dataset.makerId;
+          if (makerId && !e.target.closest('button')) {
+            window.location.href = `profile.html?id=${makerId}`;
+          }
+        }
+      });
+
+      // Filter functionality
+      document.querySelectorAll('.filter-chip').forEach(chip => {
+        chip.addEventListener('click', function() {
+          document.querySelectorAll('.filter-chip').forEach(c => c.classList.remove('active'));
+          this.classList.add('active');
+          applyFilters();
+        });
+      });
+
+      // Search functionality
+      document.getElementById('searchInput')?.addEventListener('input', function() {
+        applyFilters();
+      });
+
+      // Schedule functionality
+      document.getElementById('btnOpenSchedule')?.addEventListener('click', function() {
+        const modal = new bootstrap.Modal(document.getElementById('scheduleModal'));
+        modal.show();
+      });
+
+      document.getElementById('btnSaveSchedule')?.addEventListener('click', function() {
+        const date = document.getElementById('schedDate').value;
+        const time = document.getElementById('schedTime').value;
+        const location = document.getElementById('schedLocation').value;
+        
+        if (!date || !time || !location) {
+          alert('Please fill in all fields.');
+          return;
+        }
+
+        appState.currentSchedule = { date, time, location };
+        applyFilters();
+        
+        const modal = bootstrap.Modal.getInstance(document.getElementById('scheduleModal'));
+        modal.hide();
+      });
+
+      // Cart functionality
+      document.getElementById('btnCart')?.addEventListener('click', function() {
+        showCartModal();
+      });
+
+      // Nearby functionality
+      document.getElementById('btnNearby')?.addEventListener('click', function() {
+        getUserLocation();
+      });
+    });
+
+    async function loadMakers() {
+      try {
+        appState.makers = await dataService.getMakers();
+        renderMakers(appState.makers);
+      } catch (error) {
+        console.error('Failed to load makers:', error);
+      }
+    }
+
+    function renderMakers(makers) {
+      const container = document.getElementById('makersGrid');
+      if (!container) return;
+
+      container.innerHTML = '';
+
+      if (!makers.length) {
+        const emptyState = document.createElement('div');
+        emptyState.className = 'empty-state';
+        emptyState.innerHTML = `
+          <i class="bi bi-search"></i>
+          <h6>No creators found</h6>
+          <p>Try adjusting your search criteria or filters.</p>
+        `;
+        container.appendChild(emptyState);
+        return;
+      }
+
+      makers.forEach(maker => {
+        const card = document.createElement('div');
+        card.className = 'maker-card';
+        card.dataset.makerId = maker.id;
+        
+        card.innerHTML = `
+          <div class="maker-info">
+            <div class="avatar-container">
+              <div class="avatar">
+                <img src="${maker.avatar}" alt="${maker.name}" />
+              </div>
+              <div class="available-badge"></div>
+            </div>
+            <div class="creator-details">
+              <div class="maker-name">${maker.name}</div>
+              <div class="maker-style">${maker.style}</div>
+              <div class="maker-stats">
+                <div class="maker-rating">
+                  <i class="bi bi-star-fill"></i>
+                  ${maker.rating.toFixed(1)}
+                </div>
+                ${maker.distance ? `<div class="maker-distance">${maker.distance.toFixed(1)} km</div>` : ''}
+              </div>
+            </div>
+            <div class="maker-price">₹${maker.price.toLocaleString()}</div>
+          </div>
+          
+          <div class="maker-availability">
+            <div class="availability-text">Available</div>
+            <div class="time-slots">
+              ${maker.availability.map(a => 
+                `${utils.formatDate(a.fromDate)} • ${a.slots.join(', ')}`
+              ).join(' • ')}
+            </div>
+          </div>
+          
+          <div class="maker-actions">
+            <button class="action-btn profile-btn" onclick="event.stopPropagation(); window.location.href='profile.html?id=${maker.id}'">
+              View Profile
+            </button>
+            <button class="action-btn order-btn" onclick="event.stopPropagation(); openOrderModal('${maker.id}')">
+              Book Now
+            </button>
+          </div>
+        `;
+        
+        container.appendChild(card);
+      });
+    }
+
+    function applyFilters() {
+      if (!appState.makers.length) return;
+
+      let filteredMakers = [...appState.makers];
+
+      // Search filter
+      const searchTerm = document.getElementById('searchInput')?.value.toLowerCase() || '';
+      if (searchTerm) {
+        filteredMakers = filteredMakers.filter(maker => 
+          (maker.name + ' ' + maker.style).toLowerCase().includes(searchTerm)
+        );
+      }
+
+      // Rating filter
+      const ratingFilter = parseFloat(document.getElementById('ratingFilter')?.value || 0);
+      if (ratingFilter > 0) {
+        filteredMakers = filteredMakers.filter(maker => maker.rating >= ratingFilter);
+      }
+
+      // Date filter
+      const dateFilter = document.getElementById('dateFilter')?.value;
+      if (dateFilter) {
+        filteredMakers = filteredMakers.filter(maker => 
+          dataService.isMakerAvailable(maker, dateFilter, null)
+        );
+      }
+
+      // Schedule filter
+      if (appState.currentSchedule) {
+        const { date, time } = appState.currentSchedule;
+        if (date && time) {
+          filteredMakers = filteredMakers.filter(maker => 
+            dataService.isMakerAvailable(maker, date, time)
+          );
+        }
+      }
+
+      renderMakers(filteredMakers);
+    }
+
+    function openOrderModal(makerId) {
+      const maker = appState.makers.find(m => m.id === makerId);
+      if (!maker) return;
+
+      const modalBody = document.getElementById('orderModalBody');
+      if (modalBody) {
+        modalBody.innerHTML = `
+          <div class="d-flex align-items-center gap-3 mb-4">
+            <img src="${maker.avatar}" class="rounded-circle" width="60" height="60" alt="${maker.name}">
+            <div>
+              <h6 class="mb-1">${maker.name}</h6>
+              <div class="text-muted">${maker.style}</div>
+              <div class="text-warning">${maker.rating.toFixed(1)} ★</div>
+            </div>
+          </div>
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label class="form-label">Date</label>
+              <select id="quickBookDate" class="form-select">
+                <option value="">Select date</option>
+                ${maker.availability.map(slot => 
+                  `<option value="${slot.fromDate}">${utils.formatDate(slot.fromDate)}</option>`
+                ).join('')}
+              </select>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Time Slot</label>
+              <select id="quickBookTime" class="form-select" disabled>
+                <option value="">Select time</option>
+              </select>
+            </div>
+            <div class="col-12">
+              <label class="form-label">Location</label>
+              <input id="quickBookLocation" class="form-control" placeholder="Enter shoot location" />
+            </div>
+            <div class="col-12">
+              <label class="form-label">Duration & Pricing</label>
+              <select id="quickBookDuration" class="form-select">
+                <option value="2">2 hours - ₹${maker.price}</option>
+                <option value="4">4 hours - ₹${Math.floor(maker.price * 1.8)}</option>
+                <option value="8">Full day - ₹${Math.floor(maker.price * 3.2)}</option>
+              </select>
+            </div>
+          </div>
+        `;
+
+        // Handle date change to populate time slots
+        document.getElementById('quickBookDate')?.addEventListener('change', (e) => {
+          const selectedDate = e.target.value;
+          const timeSelect = document.getElementById('quickBookTime');
+          if (timeSelect && selectedDate) {
+            const availabilitySlot = maker.availability.find(slot => slot.fromDate === selectedDate);
+            if (availabilitySlot) {
+              timeSelect.disabled = false;
+              timeSelect.innerHTML = '<option value="">Select time</option>' +
+                availabilitySlot.slots.map(slot => `<option value="${slot}">${slot}</option>`).join('');
+            }
+          }
+        });
+      }
+
+      const modal = new bootstrap.Modal(document.getElementById('orderModal'));
+      modal.show();
+    }
+
+    function showCartModal() {
+      const modalBody = document.getElementById('cartModalBody');
+      if (!modalBody) return;
+
+      const cart = JSON.parse(localStorage.getItem('cart') || '[]');
+      
+      if (cart.length === 0) {
+        modalBody.innerHTML = `
+          <div class="text-center py-4">
+            <i class="bi bi-cart" style="font-size: 3rem; color: var(--muted);"></i>
+            <h6 class="mt-3">Your cart is empty</h6>
+            <p class="text-muted">Add some creators to your cart to get started!</p>
+          </div>
+        `;
+      } else {
+        const total = cart.reduce((sum, item) => sum + item.price, 0);
+        
+        modalBody.innerHTML = `
+          <div class="cart-items mb-4">
+            ${cart.map((item, index) => `
+              <div class="d-flex align-items-center gap-3 p-3 mb-3 rounded" style="background: rgba(255,255,255,0.03); border: 1px solid var(--glass-border);">
+                <img src="${item.makerAvatar}" class="rounded-circle" width="50" height="50" alt="${item.makerName}">
+                <div class="flex-grow-1">
+                  <h6 class="mb-1">${item.makerName}</h6>
+                  <div class="text-muted small">${utils.formatDate(item.date)} at ${item.time}</div>
+                  <div class="text-muted small">${item.location}</div>
+                  <div class="text-muted small">${item.duration} hours</div>
+                </div>
+                <div class="text-end">
+                  <div class="fw-bold">₹${item.price.toLocaleString()}</div>
+                  <button class="btn btn-outline-danger btn-sm mt-1" onclick="removeFromCart(${index})">
+                    <i class="bi bi-trash"></i>
+                  </button>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+          <div class="d-flex justify-content-between align-items-center pt-3 border-top">
+            <h5 class="mb-0">Total: ₹${total.toLocaleString()}</h5>
+          </div>
+        `;
+      }
+
+      const modal = new bootstrap.Modal(document.getElementById('cartModal'));
+      modal.show();
+    }
+
+    function removeFromCart(index) {
+      const cart = JSON.parse(localStorage.getItem('cart') || '[]');
+      cart.splice(index, 1);
+      localStorage.setItem('cart', JSON.stringify(cart));
+      showCartModal();
+      appState.updateCartUI();
+    }
+
+    function getUserLocation() {
+      if (!navigator.geolocation) {
+        alert('Geolocation is not supported by this browser.');
+        return;
+      }
+
+      navigator.geolocation.getCurrentPosition(
+        (position) => {
+          appState.userLocation = {
+            lat: position.coords.latitude,
+            lon: position.coords.longitude
+          };
+          
+          // Calculate distances and update makers
+          appState.makers = appState.makers.map(maker => ({
+            ...maker,
+            distance: utils.haversine(
+              appState.userLocation.lat, 
+              appState.userLocation.lon, 
+              maker.lat, 
+              maker.lon
+            )
+          }));
+          
+          applyFilters();
+          alert('Location updated successfully!');
+        },
+        (error) => {
+          console.error('Location error:', error);
+          alert('Unable to get your location. Please check permissions.');
+        },
+        { enableHighAccuracy: true, timeout: 10000 }
+      );
+    }
+
+    // Add to cart functionality
+    document.getElementById('btnAddToCart')?.addEventListener('click', function() {
+      const maker = appState.makers.find(m => m.id === document.querySelector('#orderModalBody').dataset.makerId);
+      const date = document.getElementById('quickBookDate')?.value;
+      const time = document.getElementById('quickBookTime')?.value;
+      const location = document.getElementById('quickBookLocation')?.value;
+      const duration = document.getElementById('quickBookDuration')?.value;
+
+      if (!maker || !date || !time || !location) {
+        alert('Please fill in all required fields.');
+        return;
+      }
+
+      const cartItem = {
+        makerId: maker.id,
+        makerName: maker.name,
+        makerAvatar: maker.avatar,
+        date,
+        time,
+        location,
+        duration: parseInt(duration),
+        price: calculatePrice(maker.price, parseInt(duration)),
+        addedAt: new Date().toISOString()
+      };
+
+      appState.addToCart(cartItem);
+      
+      const modal = bootstrap.Modal.getInstance(document.getElementById('orderModal'));
+      if (modal) modal.hide();
+      
+      alert('Added to cart successfully!');
+    });
+
+    function calculatePrice(basePrice, duration) {
+      const multipliers = { 2: 1, 4: 1.8, 8: 3.2 };
+      return Math.floor(basePrice * (multipliers[duration] || 1));
+    }
+  </script>
+</body>
+</html>
+
