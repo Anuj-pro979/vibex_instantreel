@@ -1,622 +1,1558 @@
-<!doctype html>
+function setupEventListeners() {<!doctype html>
 <html lang="en">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
   <title>VibeX — Discover Creators</title>
-
-  <!-- Bootstrap -->
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
-  <!-- Icons -->
   <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
-  <link href="assets/css/main.css" rel="stylesheet">
-  <script src="assets/js/config.js"></script>
-  <script src="assets/js/auth-session.js"></script>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    :root {
+      --ig-bg: #000;
+      --ig-surface: #121212;
+      --ig-border: #262626;
+      --ig-text: #fff;
+      --ig-text-secondary: #a8a8a8;
+      --ig-primary: #0095f6;
+      --ig-hover: #1a1a1a;
+      --ig-red: #ed4956;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      background: var(--ig-bg);
+      color: var(--ig-text);
+      overflow-x: hidden;
+    }
+
+    /* Header - Instagram Style */
+    .header {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 60px;
+      background: var(--ig-bg);
+      border-bottom: 1px solid var(--ig-border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 20px;
+      z-index: 1000;
+    }
+
+    .logo {
+      font-size: 24px;
+      font-weight: 700;
+      color: var(--ig-text);
+      text-decoration: none;
+      font-family: 'Brush Script MT', cursive;
+      letter-spacing: 1px;
+    }
+
+    .header-icons {
+      display: flex;
+      gap: 20px;
+      align-items: center;
+    }
+
+    .header-btn {
+      background: none;
+      border: none;
+      color: var(--ig-text);
+      font-size: 24px;
+      cursor: pointer;
+      padding: 8px;
+      border-radius: 50%;
+      transition: background 0.2s;
+      position: relative;
+    }
+
+    .header-btn:hover {
+      background: var(--ig-hover);
+    }
+
+    .cart-badge {
+      position: absolute;
+      top: 4px;
+      right: 4px;
+      background: var(--ig-red);
+      color: white;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 5px;
+      border-radius: 10px;
+      min-width: 18px;
+      text-align: center;
+    }
+
+    .user-mini {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .user-mini button {
+      background: none;
+      border: 1px solid var(--ig-border);
+      color: var(--ig-text);
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .user-mini button:hover {
+      background: var(--ig-hover);
+    }
+
+    /* Search Bar */
+    .search-section {
+      position: fixed;
+      top: 60px;
+      left: 0;
+      right: 0;
+      background: var(--ig-bg);
+      border-bottom: 1px solid var(--ig-border);
+      padding: 12px 20px;
+      z-index: 999;
+    }
+
+    .search-box {
+      position: relative;
+      max-width: 600px;
+      margin: 0 auto;
+    }
+
+    .search-input {
+      width: 100%;
+      background: var(--ig-surface);
+      border: none;
+      border-radius: 8px;
+      padding: 10px 16px 10px 40px;
+      color: var(--ig-text);
+      font-size: 14px;
+    }
+
+    .search-input::placeholder {
+      color: var(--ig-text-secondary);
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--ig-text-secondary);
+      font-size: 16px;
+    }
+
+    /* Stories-style horizontal scroll */
+    .stories-section {
+      position: fixed;
+      top: 120px;
+      left: 0;
+      right: 0;
+      background: var(--ig-bg);
+      border-bottom: 1px solid var(--ig-border);
+      padding: 16px 0;
+      z-index: 998;
+      overflow-x: auto;
+      overflow-y: hidden;
+      white-space: nowrap;
+      scrollbar-width: none;
+    }
+
+    .stories-section::-webkit-scrollbar {
+      display: none;
+    }
+
+    .stories-container {
+      display: inline-flex;
+      gap: 16px;
+      padding: 0 20px;
+    }
+
+    .story-item {
+      flex-shrink: 0;
+      text-align: center;
+      cursor: pointer;
+    }
+
+    .story-avatar {
+      width: 66px;
+      height: 66px;
+      border-radius: 50%;
+      padding: 3px;
+      background: linear-gradient(45deg, #f09433 0%, #e6683c 25%, #dc2743 50%, #cc2366 75%, #bc1888 100%);
+      margin-bottom: 4px;
+    }
+
+    .story-avatar.active {
+      background: linear-gradient(45deg, #0095f6, #00d4ff);
+    }
+
+    .story-avatar-inner {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      border: 2px solid var(--ig-bg);
+      overflow: hidden;
+    }
+
+    .story-avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .story-label {
+      font-size: 12px;
+      color: var(--ig-text);
+      max-width: 66px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    /* Booking Filters Bar */
+    .booking-filters {
+      position: fixed;
+      top: 180px;
+      left: 0;
+      right: 0;
+      background: var(--ig-bg);
+      border-bottom: 1px solid var(--ig-border);
+      padding: 12px 20px;
+      z-index: 997;
+      display: flex;
+      gap: 12px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    .booking-filters::-webkit-scrollbar {
+      display: none;
+    }
+
+    .filter-input {
+      background: var(--ig-surface);
+      border: 1px solid var(--ig-border);
+      border-radius: 8px;
+      padding: 8px 12px;
+      color: var(--ig-text);
+      font-size: 13px;
+      min-width: 140px;
+      flex-shrink: 0;
+    }
+
+    .filter-input:focus {
+      outline: none;
+      border-color: var(--ig-primary);
+    }
+
+    .view-toggle {
+      display: flex;
+      gap: 8px;
+      margin-left: auto;
+      flex-shrink: 0;
+    }
+
+    .view-btn {
+      background: var(--ig-surface);
+      border: 1px solid var(--ig-border);
+      color: var(--ig-text-secondary);
+      padding: 8px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 16px;
+      transition: all 0.2s;
+    }
+
+    .view-btn.active {
+      background: var(--ig-primary);
+      color: white;
+      border-color: var(--ig-primary);
+    }
+
+    /* Main Content */
+    .main-content {
+      margin-top: 250px;
+      padding: 20px;
+      max-width: 1200px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    /* Grid View */
+    .creators-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      gap: 20px;
+    }
+
+    .creator-card-compact {
+      background: var(--ig-bg);
+      border: 1px solid var(--ig-border);
+      border-radius: 12px;
+      overflow: hidden;
+      transition: transform 0.2s, box-shadow 0.2s;
+      cursor: pointer;
+    }
+
+    .creator-card-compact:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 8px 24px rgba(0, 149, 246, 0.15);
+    }
+
+    .card-image {
+      width: 100%;
+      height: 220px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .card-image img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .card-badge {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      background: rgba(0, 0, 0, 0.8);
+      backdrop-filter: blur(10px);
+      padding: 6px 12px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 600;
+      color: white;
+    }
+
+    .card-price {
+      position: absolute;
+      bottom: 12px;
+      left: 12px;
+      background: var(--ig-primary);
+      color: white;
+      padding: 8px 16px;
+      border-radius: 20px;
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .card-content {
+      padding: 16px;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .card-avatar {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: 2px solid var(--ig-border);
+      overflow: hidden;
+    }
+
+    .card-avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .card-info {
+      flex: 1;
+    }
+
+    .card-name {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--ig-text);
+      margin-bottom: 2px;
+    }
+
+    .card-style {
+      font-size: 13px;
+      color: var(--ig-text-secondary);
+    }
+
+    .card-rating {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 13px;
+      font-weight: 600;
+      color: #ffc107;
+    }
+
+    .card-meta {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 12px;
+      font-size: 13px;
+      color: var(--ig-text-secondary);
+    }
+
+    .card-meta-item {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .card-availability {
+      background: rgba(0, 149, 246, 0.1);
+      border: 1px solid rgba(0, 149, 246, 0.3);
+      border-radius: 8px;
+      padding: 8px 12px;
+      margin-bottom: 12px;
+      font-size: 12px;
+      color: var(--ig-primary);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .card-actions {
+      display: grid;
+      grid-template-columns: 1fr 2fr;
+      gap: 8px;
+    }
+
+    .card-btn {
+      padding: 10px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      border: none;
+      transition: all 0.2s;
+    }
+
+    .card-btn-secondary {
+      background: var(--ig-surface);
+      color: var(--ig-text);
+      border: 1px solid var(--ig-border);
+    }
+
+    .card-btn-secondary:hover {
+      background: var(--ig-hover);
+    }
+
+    .card-btn-primary {
+      background: var(--ig-primary);
+      color: white;
+    }
+
+    .card-btn-primary:hover {
+      background: #0081d6;
+    }
+
+    /* Creator Post Card - Instagram Style */
+    .creator-post {
+      background: var(--ig-bg);
+      border: 1px solid var(--ig-border);
+      border-radius: 8px;
+      margin-bottom: 24px;
+      overflow: hidden;
+    }
+
+    .post-header {
+      display: flex;
+      align-items: center;
+      padding: 12px 16px;
+      gap: 12px;
+    }
+
+    .post-avatar {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      overflow: hidden;
+      border: 2px solid var(--ig-border);
+    }
+
+    .post-avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .post-info {
+      flex: 1;
+    }
+
+    .post-name {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--ig-text);
+      display: block;
+      margin-bottom: 2px;
+    }
+
+    .post-meta {
+      font-size: 12px;
+      color: var(--ig-text-secondary);
+    }
+
+    .post-more {
+      background: none;
+      border: none;
+      color: var(--ig-text);
+      font-size: 20px;
+      cursor: pointer;
+      padding: 8px;
+    }
+
+    .post-image {
+      width: 100%;
+      aspect-ratio: 1;
+      background: var(--ig-surface);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .post-image img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .post-actions {
+      padding: 12px 16px;
+      display: flex;
+      gap: 16px;
+      align-items: center;
+    }
+
+    .action-icon {
+      background: none;
+      border: none;
+      color: var(--ig-text);
+      font-size: 24px;
+      cursor: pointer;
+      padding: 8px;
+      transition: transform 0.1s;
+    }
+
+    .action-icon:active {
+      transform: scale(0.9);
+    }
+
+    .action-icon.liked {
+      color: var(--ig-red);
+    }
+
+    .action-icon.saved {
+      margin-left: auto;
+    }
+
+    .post-stats {
+      padding: 0 16px 8px;
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .post-caption {
+      padding: 0 16px 12px;
+      font-size: 14px;
+      line-height: 18px;
+    }
+
+    .post-caption .username {
+      font-weight: 600;
+      margin-right: 4px;
+    }
+
+    .post-availability {
+      padding: 0 16px 12px;
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .availability-badge {
+      background: rgba(0, 149, 246, 0.1);
+      color: var(--ig-primary);
+      padding: 6px 12px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 500;
+    }
+
+    .post-cta {
+      padding: 0 16px 16px;
+      display: flex;
+      gap: 8px;
+    }
+
+    .cta-btn {
+      flex: 1;
+      padding: 8px 16px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+      border: none;
+    }
+
+    .cta-primary {
+      background: var(--ig-primary);
+      color: white;
+    }
+
+    .cta-primary:hover {
+      background: #0081d6;
+    }
+
+    .cta-secondary {
+      background: var(--ig-surface);
+      color: var(--ig-text);
+      border: 1px solid var(--ig-border);
+    }
+
+    .cta-secondary:hover {
+      background: var(--ig-hover);
+    }
+
+    /* Modal Styling */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(0, 0, 0, 0.8);
+      z-index: 2000;
+      align-items: center;
+      justify-content: center;
+      animation: fadeIn 0.2s;
+    }
+
+    .modal-overlay.active {
+      display: flex;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    .modal-content {
+      background: var(--ig-surface);
+      border-radius: 12px;
+      max-width: 500px;
+      width: 90%;
+      max-height: 90vh;
+      overflow-y: auto;
+      animation: slideUp 0.3s;
+    }
+
+    @keyframes slideUp {
+      from { transform: translateY(50px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    .modal-header {
+      padding: 16px;
+      border-bottom: 1px solid var(--ig-border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .modal-title {
+      font-size: 16px;
+      font-weight: 600;
+    }
+
+    .modal-close {
+      background: none;
+      border: none;
+      color: var(--ig-text);
+      font-size: 24px;
+      cursor: pointer;
+      padding: 8px;
+    }
+
+    .modal-body {
+      padding: 20px;
+    }
+
+    .form-group {
+      margin-bottom: 16px;
+    }
+
+    .form-label {
+      display: block;
+      font-size: 14px;
+      font-weight: 600;
+      margin-bottom: 8px;
+      color: var(--ig-text);
+    }
+
+    .form-control {
+      width: 100%;
+      background: var(--ig-bg);
+      border: 1px solid var(--ig-border);
+      border-radius: 6px;
+      padding: 10px 12px;
+      color: var(--ig-text);
+      font-size: 14px;
+    }
+
+    .form-control:focus {
+      outline: none;
+      border-color: var(--ig-primary);
+    }
+
+    .modal-footer {
+      padding: 16px;
+      border-top: 1px solid var(--ig-border);
+      display: flex;
+      gap: 8px;
+      justify-content: flex-end;
+    }
+
+    .btn {
+      padding: 8px 24px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      border: none;
+      transition: all 0.2s;
+    }
+
+    .btn-primary {
+      background: var(--ig-primary);
+      color: white;
+    }
+
+    .btn-primary:hover {
+      background: #0081d6;
+    }
+
+    .btn-secondary {
+      background: transparent;
+      color: var(--ig-text);
+      border: 1px solid var(--ig-border);
+    }
+
+    .btn-secondary:hover {
+      background: var(--ig-hover);
+    }
+
+    /* Empty State */
+    .empty-state {
+      text-align: center;
+      padding: 60px 20px;
+      color: var(--ig-text-secondary);
+    }
+
+    .empty-state i {
+      font-size: 64px;
+      margin-bottom: 16px;
+      opacity: 0.5;
+    }
+
+    /* Loading Skeleton */
+    .skeleton-post {
+      background: var(--ig-bg);
+      border: 1px solid var(--ig-border);
+      border-radius: 8px;
+      margin-bottom: 24px;
+      overflow: hidden;
+    }
+
+    .skeleton {
+      background: linear-gradient(90deg, var(--ig-surface) 25%, var(--ig-hover) 50%, var(--ig-surface) 75%);
+      background-size: 200% 100%;
+      animation: loading 1.5s infinite;
+    }
+
+    @keyframes loading {
+      0% { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+      .header {
+        padding: 0 16px;
+      }
+
+      .header-icons {
+        gap: 12px;
+      }
+
+      .user-mini span {
+        display: none;
+      }
+
+      .main-content {
+        padding: 12px;
+        margin-top: 200px;
+      }
+    }
+
+    /* FAB Button */
+    .fab {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      background: linear-gradient(45deg, #f09433 0%, #e6683c 25%, #dc2743 50%, #cc2366 75%, #bc1888 100%);
+      border: none;
+      color: white;
+      font-size: 28px;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+      transition: transform 0.2s;
+      z-index: 1000;
+    }
+
+    .fab:hover {
+      transform: scale(1.1);
+    }
+
+    .fab:active {
+      transform: scale(0.95);
+    }
+  </style>
 </head>
 <body>
   <!-- Header -->
-  <div class="app-header">
-    <div class="header-content">
-      <a href="index.html" class="logo">VibeX</a>
-      
-      <div class="header-icons">
-        <button class="header-btn" id="btnNearby" title="Find nearby creators">
-          <i class="bi bi-compass"></i>
-        </button>
-        <button class="header-btn" id="btnOpenSchedule" title="Set schedule">
-          <i class="bi bi-heart"></i>
-        </button>
-        <button class="header-btn" id="btnCart" title="View cart">
-          <i class="bi bi-bag"></i>
-          <span class="cart-counter d-none" id="cartCounter">0</span>
-        </button>
-        <button class="header-btn" id="btnMenu" title="Menu">
-          <i class="bi bi-list"></i>
-        </button>
-        <div id="miniUser" style="display:flex;align-items:center;gap:8px;margin-left:8px">
-          <span id="miniUserName" style="font-weight:600;color:#fff">Guest</span>
-          <button id="miniLogout" class="btn btn-sm btn-outline-light">Logout</button>
-        </div>
+  <div class="header">
+    <a href="#" class="logo">VibeX</a>
+    
+    <div class="header-icons">
+      <button class="header-btn" id="btnNearby" title="Find nearby">
+        <i class="bi bi-compass"></i>
+      </button>
+      <button class="header-btn" id="btnSchedule" title="Schedule">
+        <i class="bi bi-heart"></i>
+      </button>
+      <button class="header-btn" id="btnCart" title="Cart">
+        <i class="bi bi-bag"></i>
+        <span class="cart-badge" id="cartBadge" style="display: none;">0</span>
+      </button>
+      <button class="header-btn" id="btnMenu" title="Menu">
+        <i class="bi bi-list"></i>
+      </button>
+      <div class="user-mini">
+        <span id="userName">Guest</span>
+        <button id="btnLogout">Logout</button>
       </div>
     </div>
   </div>
 
-  <!-- Search Bar -->
+  <!-- Search -->
   <div class="search-section">
-    <div class="search-container">
+    <div class="search-box">
       <i class="bi bi-search search-icon"></i>
       <input type="text" class="search-input" id="searchInput" placeholder="Search creators...">
     </div>
   </div>
 
-  <!-- Filter Chips -->
-  <div class="filters-section">
-    <div class="filters-container">
-      <div class="filters-scroll">
-        <div class="filter-chip active" data-filter="all">All</div>
-        <div class="filter-chip" data-filter="business">Business</div>
-        <div class="filter-chip" data-filter="nearby">Nearby</div>
-        <div class="filter-chip" data-filter="top-rated">Top Rated</div>
-        <div class="filter-chip" data-filter="available">Available Now</div>
-        <div class="filter-chip" data-filter="cinematic">Cinematic</div>
-        <div class="filter-chip" data-filter="lifestyle">Lifestyle</div>
-        <div class="filter-chip" data-filter="product">Product</div>
+  <!-- Stories-style Categories -->
+  <div class="stories-section">
+    <div class="stories-container" id="storiesContainer">
+      <div class="story-item" data-filter="all">
+        <div class="story-avatar active">
+          <div class="story-avatar-inner">
+            <img src="https://images.unsplash.com/photo-1492562080023-ab3db95bfbce?w=100&h=100&fit=crop" alt="All">
+          </div>
+        </div>
+        <div class="story-label">All</div>
+      </div>
+      <div class="story-item" data-filter="cinematic">
+        <div class="story-avatar">
+          <div class="story-avatar-inner">
+            <img src="https://images.unsplash.com/photo-1485846234645-a62644f84728?w=100&h=100&fit=crop" alt="Cinematic">
+          </div>
+        </div>
+        <div class="story-label">Cinematic</div>
+      </div>
+      <div class="story-item" data-filter="lifestyle">
+        <div class="story-avatar">
+          <div class="story-avatar-inner">
+            <img src="https://images.unsplash.com/photo-1502680390469-be75c86b636f?w=100&h=100&fit=crop" alt="Lifestyle">
+          </div>
+        </div>
+        <div class="story-label">Lifestyle</div>
+      </div>
+      <div class="story-item" data-filter="product">
+        <div class="story-avatar">
+          <div class="story-avatar-inner">
+            <img src="https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=100&h=100&fit=crop" alt="Product">
+          </div>
+        </div>
+        <div class="story-label">Product</div>
+      </div>
+      <div class="story-item" data-filter="business">
+        <div class="story-avatar">
+          <div class="story-avatar-inner">
+            <img src="https://images.unsplash.com/photo-1556761175-4b46a572b786?w=100&h=100&fit=crop" alt="Business">
+          </div>
+        </div>
+        <div class="story-label">Business</div>
+      </div>
+      <div class="story-item" data-filter="top-rated">
+        <div class="story-avatar">
+          <div class="story-avatar-inner">
+            <img src="https://images.unsplash.com/photo-1511367461989-f85a21fda167?w=100&h=100&fit=crop" alt="Top">
+          </div>
+        </div>
+        <div class="story-label">Top Rated</div>
       </div>
     </div>
   </div>
 
-  <!-- Quick Filters (Hidden on Desktop) -->
-  <div class="quick-filters">
-    <div class="filter-controls">
-      <select class="filter-select" id="ratingFilter">
-        <option value="0">Any Rating</option>
-        <option value="4">4★ & up</option>
-        <option value="4.5">4.5★ & up</option>
-      </select>
-      
-      <select class="filter-select" id="radiusFilter">
-        <option value="0">Any Distance</option>
-        <option value="5">Within 5 km</option>
-        <option value="15">Within 15 km</option>
-        <option value="25">Within 25 km</option>
-      </select>
-      
-      <input type="date" class="filter-select" id="dateFilter" title="Filter by date">
-      
-      <button class="filter-select" id="btnClear" style="background: var(--accent-orange); color: white; border: none;">
-        Clear All
+  <!-- Booking Filters -->
+  <div class="booking-filters">
+    <input type="date" class="filter-input" id="filterDate" min="${new Date().toISOString().split('T')[0]}">
+    
+    <select class="filter-input" id="filterPrice">
+      <option value="">Any Price</option>
+      <option value="0-15000">Under ₹15k</option>
+      <option value="15000-25000">₹15k - ₹25k</option>
+      <option value="25000-50000">₹25k+</option>
+    </select>
+    
+    <select class="filter-input" id="filterRating">
+      <option value="0">Any Rating</option>
+      <option value="4">4★ & up</option>
+      <option value="4.5">4.5★ & up</option>
+    </select>
+    
+    <select class="filter-input" id="filterDistance">
+      <option value="0">Any Distance</option>
+      <option value="5">Within 5 km</option>
+      <option value="15">Within 15 km</option>
+      <option value="25">Within 25 km</option>
+    </select>
+
+    <button class="filter-input" id="btnClearFilters" style="background: transparent; border: 1px solid var(--ig-border); cursor: pointer; color: var(--ig-text);">
+      Clear Filters
+    </button>
+
+    <div class="view-toggle">
+      <button class="view-btn active" id="btnGridView" title="Grid View">
+        <i class="bi bi-grid-3x3-gap"></i>
+      </button>
+      <button class="view-btn" id="btnFeedView" title="Feed View">
+        <i class="bi bi-list"></i>
       </button>
     </div>
   </div>
 
-  <!-- Applied Filters -->
-  <div class="applied-filters" id="appliedFilters">
-    <div class="chip">No filters applied — showing all creators</div>
-  </div>
-  
-  <div class="applied-filters">
-    <div class="schedule-summary d-none" id="scheduleSummary"></div>
-  </div>
-
   <!-- Main Content -->
-  <div class="main-content">
-    <div class="makers-grid" id="makersGrid">
-      <!-- Loading state -->
-      <div class="loading-card">
-        <div class="d-flex align-items-center gap-3 mb-3">
-          <div class="skeleton" style="width: 48px; height: 48px; border-radius: 50%;"></div>
-          <div class="flex-grow-1">
-            <div class="skeleton mb-2" style="height: 16px; width: 140px;"></div>
-            <div class="skeleton mb-2" style="height: 14px; width: 100px;"></div>
-            <div class="skeleton" style="height: 12px; width: 80px;"></div>
-          </div>
-          <div class="skeleton" style="height: 14px; width: 60px;"></div>
-        </div>
-        <div class="skeleton mb-2" style="height: 12px; width: 120px;"></div>
-        <div class="skeleton mb-3" style="height: 12px; width: 200px;"></div>
-        <div class="d-flex gap-2">
-          <div class="skeleton" style="height: 36px; flex: 1;"></div>
-          <div class="skeleton" style="height: 36px; flex: 1;"></div>
-        </div>
-      </div>
-    </div>
+  <div class="main-content" id="mainContent">
+    <!-- Content will be rendered here -->
   </div>
 
-  <!-- Floating Action Button -->
-  <button class="fab" id="fabCreate">
-    <i class="bi bi-plus"></i>
-  </button>
-
-  <!-- Schedule Modal -->
-  <div class="modal fade" id="scheduleModal" tabindex="-1">
-    <div class="modal-dialog modal-dialog-centered">
-      <div class="modal-content">
-        <div class="modal-header">
-          <h5 class="modal-title">
-            <i class="bi bi-calendar-check me-2"></i>Set Your Schedule
-          </h5>
-          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-        </div>
-        <div class="modal-body">
-          <div class="row g-3">
-            <div class="col-md-6">
-              <label class="form-label">Date</label>
-              <input type="date" class="form-control" id="schedDate">
-            </div>
-            <div class="col-md-6">
-              <label class="form-label">Time</label>
-              <input type="time" class="form-control" id="schedTime">
-            </div>
-            <div class="col-12">
-              <label class="form-label">Location</label>
-              <div class="input-group">
-                <input type="text" class="form-control" id="schedLocation" placeholder="Enter location">
-                <button class="btn btn-outline-secondary" type="button" id="btnUseLocation">
-                  <i class="bi bi-geo-alt"></i>
-                </button>
-              </div>
-            </div>
-            <div class="col-md-6">
-              <label class="form-label">Search Radius (km)</label>
-              <select class="form-select" id="schedRadius">
-                <option value="5">5 km</option>
-                <option value="15">15 km</option>
-                <option value="25">25 km</option>
-                <option value="50">50 km</option>
-              </select>
-            </div>
-            <div class="col-md-6">
-              <label class="form-label">Minimum Rating</label>
-              <select class="form-select" id="schedRating">
-                <option value="0">Any Rating</option>
-                <option value="3">3★ & up</option>
-                <option value="4">4★ & up</option>
-                <option value="4.5">4.5★ & up</option>
-              </select>
-            </div>
-          </div>
-        </div>
-        <div class="modal-footer border-0">
-          <button class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
-          <button class="btn btn-primary" id="btnSaveSchedule">Save Schedule</button>
-        </div>
+  <!-- Booking Modal -->
+  <div class="modal-overlay" id="bookingModal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3 class="modal-title">Book Creator</h3>
+        <button class="modal-close" onclick="closeModal('bookingModal')">
+          <i class="bi bi-x"></i>
+        </button>
       </div>
-    </div>
-  </div>
-
-  <!-- Order Modal -->
-  <div class="modal fade" id="orderModal" tabindex="-1">
-    <div class="modal-dialog modal-dialog-centered modal-lg">
-      <div class="modal-content">
-        <div class="modal-header">
-          <h5 class="modal-title">
-            <i class="bi bi-calendar-check me-2"></i>Quick Book Creator
-          </h5>
-          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-        </div>
-        <div class="modal-body" id="orderModalBody">
-          <!-- Content populated by JavaScript -->
-        </div>
-        <div class="modal-footer border-0">
-          <button class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
-          <button class="btn btn-outline-primary" id="btnAddToCart">Add to Cart</button>
-          <button class="btn btn-primary" id="btnBookNow">Book Now</button>
-        </div>
+      <div class="modal-body" id="bookingModalBody">
+        <!-- Content will be populated by JS -->
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="closeModal('bookingModal')">Cancel</button>
+        <button class="btn btn-primary" id="btnConfirmBooking">Book Now</button>
       </div>
     </div>
   </div>
 
   <!-- Cart Modal -->
-  <div class="modal fade" id="cartModal" tabindex="-1">
-    <div class="modal-dialog modal-dialog-centered modal-lg">
-      <div class="modal-content">
-        <div class="modal-header">
-          <h5 class="modal-title">
-            <i class="bi bi-bag me-2"></i>Your Cart
-          </h5>
-          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-        </div>
-        <div class="modal-body" id="cartModalBody">
-          <!-- Cart content populated by JavaScript -->
-        </div>
-        <div class="modal-footer border-0">
-          <button class="btn btn-secondary" data-bs-dismiss="modal">Continue Shopping</button>
-          <button class="btn btn-primary" id="btnCheckout">Proceed to Checkout</button>
-        </div>
+  <div class="modal-overlay" id="cartModal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3 class="modal-title">Your Cart</h3>
+        <button class="modal-close" onclick="closeModal('cartModal')">
+          <i class="bi bi-x"></i>
+        </button>
+      </div>
+      <div class="modal-body" id="cartModalBody">
+        <!-- Cart content -->
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="closeModal('cartModal')">Continue</button>
+        <button class="btn btn-primary" id="btnCheckout">Checkout</button>
       </div>
     </div>
   </div>
 
-  <!-- Scripts -->
-  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
-  <script src="assets/js/app.js"></script>
-  
+  <!-- FAB -->
+  <button class="fab" id="fabCreate">
+    <i class="bi bi-plus"></i>
+  </button>
+
   <script>
-    // Booking page specific functionality
-    document.addEventListener('DOMContentLoaded', function() {
-      // Load makers and render them
-      loadMakers();
-      
-      // Wire checkout button to cart page and enforce login
-      document.getElementById('btnCheckout')?.addEventListener('click', function() {
-        if (window.AuthSession && !AuthSession.get()) {
-          // redirect to login and preserve return path
-          window.location.href = 'login.html?return=cart.html';
-          return;
-        }
-        // Navigate to cart page
-        window.location.href = 'cart.html';
-      });
+    // Mock data
+    const mockCreators = [
+      {
+        id: 1,
+        name: 'Rahul Mehta',
+        style: 'Cinematic & Lifestyle',
+        avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=200&h=200&fit=crop',
+        image: 'https://images.unsplash.com/photo-1492691527719-9d1e07e534b4?w=600&h=600&fit=crop',
+        rating: 4.8,
+        price: 15000,
+        distance: 2.3,
+        likes: 248,
+        availability: ['Today 2-5 PM', 'Tomorrow 10-12 PM'],
+        category: 'cinematic'
+      },
+      {
+        id: 2,
+        name: 'Priya Sharma',
+        style: 'Product & Commercial',
+        avatar: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=200&h=200&fit=crop',
+        image: 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=600&h=600&fit=crop',
+        rating: 4.9,
+        price: 18000,
+        distance: 1.5,
+        likes: 312,
+        availability: ['Today 3-6 PM', 'Sat 9-12 AM'],
+        category: 'product'
+      },
+      {
+        id: 3,
+        name: 'Arjun Patel',
+        style: 'Business & Corporate',
+        avatar: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=200&h=200&fit=crop',
+        image: 'https://images.unsplash.com/photo-1556761175-4b46a572b786?w=600&h=600&fit=crop',
+        rating: 4.7,
+        price: 12000,
+        distance: 3.8,
+        likes: 189,
+        availability: ['Mon-Fri 9-5 PM'],
+        category: 'business'
+      },
+      {
+        id: 4,
+        name: 'Sneha Reddy',
+        style: 'Lifestyle & Fashion',
+        avatar: 'https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=200&h=200&fit=crop',
+        image: 'https://images.unsplash.com/photo-1502680390469-be75c86b636f?w=600&h=600&fit=crop',
+        rating: 4.9,
+        price: 20000,
+        distance: 4.2,
+        likes: 425,
+        availability: ['Weekend only'],
+        category: 'lifestyle'
+      }
+    ];
 
-      // Add click-to-profile functionality
-      document.addEventListener('click', function(e) {
-        if (e.target.closest('.maker-card')) {
-          const card = e.target.closest('.maker-card');
-          const makerId = card.dataset.makerId;
-          if (makerId && !e.target.closest('button')) {
-            window.location.href = `profile.html?id=${makerId}`;
-          }
-        }
-      });
+    let creators = [...mockCreators];
+    let cart = [];
+    let activeFilter = 'all';
+    let currentView = 'grid'; // 'grid' or 'feed'
 
-      // Filter functionality
-      document.querySelectorAll('.filter-chip').forEach(chip => {
-        chip.addEventListener('click', function() {
-          document.querySelectorAll('.filter-chip').forEach(c => c.classList.remove('active'));
-          this.classList.add('active');
-          applyFilters();
-        });
-      });
-
-      // Search functionality
-      document.getElementById('searchInput')?.addEventListener('input', function() {
-        applyFilters();
-      });
-
-      // Schedule functionality
-      document.getElementById('btnOpenSchedule')?.addEventListener('click', function() {
-        const modal = new bootstrap.Modal(document.getElementById('scheduleModal'));
-        modal.show();
-      });
-
-      document.getElementById('btnSaveSchedule')?.addEventListener('click', function() {
-        const date = document.getElementById('schedDate').value;
-        const time = document.getElementById('schedTime').value;
-        const location = document.getElementById('schedLocation').value;
-        
-        if (!date || !time || !location) {
-          alert('Please fill in all fields.');
-          return;
-        }
-
-        appState.currentSchedule = { date, time, location };
-        applyFilters();
-        
-        const modal = bootstrap.Modal.getInstance(document.getElementById('scheduleModal'));
-        modal.hide();
-      });
-
-      // Cart functionality
-      document.getElementById('btnCart')?.addEventListener('click', function() {
-        showCartModal();
-      });
-
-      // Nearby functionality
-      document.getElementById('btnNearby')?.addEventListener('click', function() {
-        getUserLocation();
-      });
+    // Initialize
+    document.addEventListener('DOMContentLoaded', () => {
+      renderCreators();
+      setupEventListeners();
+      updateCartBadge();
     });
 
-    async function loadMakers() {
-      try {
-        appState.makers = await dataService.getMakers();
-        renderMakers(appState.makers);
-      } catch (error) {
-        console.error('Failed to load makers:', error);
-      }
-    }
+    function renderCreators() {
+      const container = document.getElementById('mainContent');
+      const filtered = filterCreators();
 
-    function renderMakers(makers) {
-      const container = document.getElementById('makersGrid');
-      if (!container) return;
-
-      container.innerHTML = '';
-
-      if (!makers.length) {
-        const emptyState = document.createElement('div');
-        emptyState.className = 'empty-state';
-        emptyState.innerHTML = `
-          <i class="bi bi-search"></i>
-          <h6>No creators found</h6>
-          <p>Try adjusting your search criteria or filters.</p>
+      if (filtered.length === 0) {
+        container.innerHTML = `
+          <div class="empty-state">
+            <i class="bi bi-search"></i>
+            <h6>No creators found</h6>
+            <p>Try adjusting your filters</p>
+          </div>
         `;
-        container.appendChild(emptyState);
         return;
       }
 
-      makers.forEach(maker => {
-        const card = document.createElement('div');
-        card.className = 'maker-card';
-        card.dataset.makerId = maker.id;
-        
-        card.innerHTML = `
-          <div class="maker-info">
-            <div class="avatar-container">
-              <div class="avatar">
-                <img src="${maker.avatar}" alt="${maker.name}" />
+      if (currentView === 'grid') {
+        container.innerHTML = `<div class="creators-grid">${filtered.map(creator => `
+          <div class="creator-card-compact">
+            <div class="card-image">
+              <img src="${creator.image}" alt="${creator.name}">
+              <div class="card-badge">
+                <i class="bi bi-star-fill"></i> ${creator.rating}
               </div>
-              <div class="available-badge"></div>
+              <div class="card-price">₹${creator.price.toLocaleString()}</div>
             </div>
-            <div class="creator-details">
-              <div class="maker-name">${maker.name}</div>
-              <div class="maker-style">${maker.style}</div>
-              <div class="maker-stats">
-                <div class="maker-rating">
-                  <i class="bi bi-star-fill"></i>
-                  ${maker.rating.toFixed(1)}
+            
+            <div class="card-content">
+              <div class="card-header">
+                <div class="card-avatar">
+                  <img src="${creator.avatar}" alt="${creator.name}">
                 </div>
-                ${maker.distance ? `<div class="maker-distance">${maker.distance.toFixed(1)} km</div>` : ''}
+                <div class="card-info">
+                  <div class="card-name">${creator.name}</div>
+                  <div class="card-style">${creator.style}</div>
+                </div>
+                <div class="card-rating">
+                  ${creator.rating}
+                </div>
+              </div>
+              
+              <div class="card-meta">
+                <div class="card-meta-item">
+                  <i class="bi bi-geo-alt"></i>
+                  ${creator.distance} km
+                </div>
+                <div class="card-meta-item">
+                  <i class="bi bi-heart"></i>
+                  ${creator.likes}
+                </div>
+              </div>
+              
+              <div class="card-availability">
+                <i class="bi bi-clock"></i>
+                ${creator.availability[0]}
+              </div>
+              
+              <div class="card-actions">
+                <button class="card-btn card-btn-secondary" onclick="viewProfile(${creator.id})">
+                  <i class="bi bi-person"></i>
+                </button>
+                <button class="card-btn card-btn-primary" onclick="openBooking(${creator.id})">
+                  <i class="bi bi-calendar-check"></i> Book Now
+                </button>
               </div>
             </div>
-            <div class="maker-price">₹${maker.price.toLocaleString()}</div>
           </div>
-          
-          <div class="maker-availability">
-            <div class="availability-text">Available</div>
-            <div class="time-slots">
-              ${maker.availability.map(a => 
-                `${utils.formatDate(a.fromDate)} • ${a.slots.join(', ')}`
-              ).join(' • ')}
+        `).join('')}</div>`;
+      } else {
+        // Feed view (original Instagram style)
+        container.innerHTML = filtered.map(creator => `
+          <div class="creator-post">
+            <div class="post-header">
+              <div class="post-avatar">
+                <img src="${creator.avatar}" alt="${creator.name}">
+              </div>
+              <div class="post-info">
+                <span class="post-name">${creator.name}</span>
+                <div class="post-meta">
+                  ${creator.style} • ${creator.distance} km away • ₹${creator.price.toLocaleString()}
+                </div>
+              </div>
+              <button class="post-more">
+                <i class="bi bi-three-dots"></i>
+              </button>
+            </div>
+            
+            <div class="post-image">
+              <img src="${creator.image}" alt="${creator.name}">
+            </div>
+            
+            <div class="post-actions">
+              <button class="action-icon" onclick="toggleLike(${creator.id})">
+                <i class="bi bi-heart"></i>
+              </button>
+              <button class="action-icon" onclick="openBooking(${creator.id})">
+                <i class="bi bi-calendar-check"></i>
+              </button>
+              <button class="action-icon">
+                <i class="bi bi-share"></i>
+              </button>
+              <button class="action-icon saved">
+                <i class="bi bi-bookmark"></i>
+              </button>
+            </div>
+            
+            <div class="post-stats">
+              <span class="post-rating">
+                <i class="bi bi-star-fill" style="color: #ffc107;"></i> ${creator.rating} • ${creator.likes} likes
+              </span>
+            </div>
+            
+            <div class="post-caption">
+              <span class="username">${creator.name}</span>
+              Available for professional shoots. Specializing in ${creator.style.toLowerCase()}.
+            </div>
+            
+            <div class="post-availability">
+              ${creator.availability.map(slot => `
+                <span class="availability-badge">
+                  <i class="bi bi-clock"></i> ${slot}
+                </span>
+              `).join('')}
+            </div>
+            
+            <div class="post-cta">
+              <button class="cta-btn cta-secondary" onclick="viewProfile(${creator.id})">
+                View Profile
+              </button>
+              <button class="cta-btn cta-primary" onclick="openBooking(${creator.id})">
+                Book Now
+              </button>
             </div>
           </div>
-          
-          <div class="maker-actions">
-            <button class="action-btn profile-btn" onclick="event.stopPropagation(); window.location.href='profile.html?id=${maker.id}'">
-              View Profile
-            </button>
-            <button class="action-btn order-btn" onclick="event.stopPropagation(); openOrderModal('${maker.id}')">
-              Book Now
-            </button>
-          </div>
-        `;
-        
-        container.appendChild(card);
-      });
+        `).join('');
+      }
     }
 
-    function applyFilters() {
-      if (!appState.makers.length) return;
+    function filterCreators() {
+      let filtered = [...mockCreators];
 
-      let filteredMakers = [...appState.makers];
+      // Category filter
+      if (activeFilter !== 'all') {
+        filtered = filtered.filter(c => c.category === activeFilter);
+      }
 
       // Search filter
-      const searchTerm = document.getElementById('searchInput')?.value.toLowerCase() || '';
+      const searchTerm = document.getElementById('searchInput').value.toLowerCase();
       if (searchTerm) {
-        filteredMakers = filteredMakers.filter(maker => 
-          (maker.name + ' ' + maker.style).toLowerCase().includes(searchTerm)
+        filtered = filtered.filter(c => 
+          c.name.toLowerCase().includes(searchTerm) || 
+          c.style.toLowerCase().includes(searchTerm)
         );
+      }
+
+      // Price filter
+      const priceRange = document.getElementById('filterPrice')?.value;
+      if (priceRange) {
+        const [min, max] = priceRange.split('-').map(Number);
+        filtered = filtered.filter(c => c.price >= min && (!max || c.price <= max));
       }
 
       // Rating filter
-      const ratingFilter = parseFloat(document.getElementById('ratingFilter')?.value || 0);
-      if (ratingFilter > 0) {
-        filteredMakers = filteredMakers.filter(maker => maker.rating >= ratingFilter);
+      const minRating = parseFloat(document.getElementById('filterRating')?.value || 0);
+      if (minRating > 0) {
+        filtered = filtered.filter(c => c.rating >= minRating);
       }
 
-      // Date filter
-      const dateFilter = document.getElementById('dateFilter')?.value;
-      if (dateFilter) {
-        filteredMakers = filteredMakers.filter(maker => 
-          dataService.isMakerAvailable(maker, dateFilter, null)
-        );
+      // Distance filter
+      const maxDistance = parseFloat(document.getElementById('filterDistance')?.value || 0);
+      if (maxDistance > 0) {
+        filtered = filtered.filter(c => c.distance <= maxDistance);
       }
 
-      // Schedule filter
-      if (appState.currentSchedule) {
-        const { date, time } = appState.currentSchedule;
-        if (date && time) {
-          filteredMakers = filteredMakers.filter(maker => 
-            dataService.isMakerAvailable(maker, date, time)
-          );
-        }
-      }
-
-      renderMakers(filteredMakers);
+      return filtered;
     }
 
-    function openOrderModal(makerId) {
-      const maker = appState.makers.find(m => m.id === makerId);
-      if (!maker) return;
-
-      const modalBody = document.getElementById('orderModalBody');
-      if (modalBody) {
-        modalBody.innerHTML = `
-          <div class="d-flex align-items-center gap-3 mb-4">
-            <img src="${maker.avatar}" class="rounded-circle" width="60" height="60" alt="${maker.name}">
-            <div>
-              <h6 class="mb-1">${maker.name}</h6>
-              <div class="text-muted">${maker.style}</div>
-              <div class="text-warning">${maker.rating.toFixed(1)} ★</div>
-            </div>
-          </div>
-          <div class="row g-3">
-            <div class="col-md-6">
-              <label class="form-label">Date</label>
-              <select id="quickBookDate" class="form-select">
-                <option value="">Select date</option>
-                ${maker.availability.map(slot => 
-                  `<option value="${slot.fromDate}">${utils.formatDate(slot.fromDate)}</option>`
-                ).join('')}
-              </select>
-            </div>
-            <div class="col-md-6">
-              <label class="form-label">Time Slot</label>
-              <select id="quickBookTime" class="form-select" disabled>
-                <option value="">Select time</option>
-              </select>
-            </div>
-            <div class="col-12">
-              <label class="form-label">Location</label>
-              <input id="quickBookLocation" class="form-control" placeholder="Enter shoot location" />
-            </div>
-            <div class="col-12">
-              <label class="form-label">Duration & Pricing</label>
-              <select id="quickBookDuration" class="form-select">
-                <option value="2">2 hours - ₹${maker.price}</option>
-                <option value="4">4 hours - ₹${Math.floor(maker.price * 1.8)}</option>
-                <option value="8">Full day - ₹${Math.floor(maker.price * 3.2)}</option>
-              </select>
-            </div>
-          </div>
-        `;
-
-        // Handle date change to populate time slots
-        document.getElementById('quickBookDate')?.addEventListener('change', (e) => {
-          const selectedDate = e.target.value;
-          const timeSelect = document.getElementById('quickBookTime');
-          if (timeSelect && selectedDate) {
-            const availabilitySlot = maker.availability.find(slot => slot.fromDate === selectedDate);
-            if (availabilitySlot) {
-              timeSelect.disabled = false;
-              timeSelect.innerHTML = '<option value="">Select time</option>' +
-                availabilitySlot.slots.map(slot => `<option value="${slot}">${slot}</option>`).join('');
-            }
-          }
+    function setupEventListeners() {
+      // Story filters
+      document.querySelectorAll('.story-item').forEach(item => {
+        item.addEventListener('click', () => {
+          document.querySelectorAll('.story-avatar').forEach(a => a.classList.remove('active'));
+          item.querySelector('.story-avatar').classList.add('active');
+          activeFilter = item.dataset.filter;
+          renderCreators();
         });
-      }
+      });
 
-      const modal = new bootstrap.Modal(document.getElementById('orderModal'));
-      modal.show();
+      // Search
+      document.getElementById('searchInput').addEventListener('input', () => {
+        renderCreators();
+      });
+
+      // Booking filters
+      document.getElementById('filterDate')?.addEventListener('change', renderCreators);
+      document.getElementById('filterPrice')?.addEventListener('change', renderCreators);
+      document.getElementById('filterRating')?.addEventListener('change', renderCreators);
+      document.getElementById('filterDistance')?.addEventListener('change', renderCreators);
+
+      // Clear filters
+      document.getElementById('btnClearFilters')?.addEventListener('click', () => {
+        document.getElementById('searchInput').value = '';
+        document.getElementById('filterDate').value = '';
+        document.getElementById('filterPrice').value = '';
+        document.getElementById('filterRating').value = '0';
+        document.getElementById('filterDistance').value = '0';
+        activeFilter = 'all';
+        document.querySelectorAll('.story-avatar').forEach(a => a.classList.remove('active'));
+        document.querySelector('.story-item[data-filter="all"] .story-avatar').classList.add('active');
+        renderCreators();
+      });
+
+      // View toggle
+      document.getElementById('btnGridView')?.addEventListener('click', () => {
+        currentView = 'grid';
+        document.getElementById('btnGridView').classList.add('active');
+        document.getElementById('btnFeedView').classList.remove('active');
+        renderCreators();
+      });
+
+      document.getElementById('btnFeedView')?.addEventListener('click', () => {
+        currentView = 'feed';
+        document.getElementById('btnFeedView').classList.add('active');
+        document.getElementById('btnGridView').classList.remove('active');
+        renderCreators();
+      });
+
+      // Cart button
+      document.getElementById('btnCart').addEventListener('click', showCart);
+      
+      // Checkout
+      document.getElementById('btnCheckout').addEventListener('click', () => {
+        alert('Redirecting to checkout...');
+        closeModal('cartModal');
+      });
     }
 
-    function showCartModal() {
-      const modalBody = document.getElementById('cartModalBody');
-      if (!modalBody) return;
+    function openBooking(creatorId) {
+      const creator = creators.find(c => c.id === creatorId);
+      if (!creator) return;
 
-      const cart = JSON.parse(localStorage.getItem('cart') || '[]');
+      const modalBody = document.getElementById('bookingModalBody');
+      modalBody.innerHTML = `
+        <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 24px;">
+          <img src="${creator.avatar}" style="width: 60px; height: 60px; border-radius: 50%; object-fit: cover;" alt="${creator.name}">
+          <div>
+            <h6 style="margin: 0 0 4px 0;">${creator.name}</h6>
+            <div style="color: var(--ig-text-secondary); font-size: 14px;">${creator.style}</div>
+            <div style="color: #ffc107; font-size: 14px;">
+              <i class="bi bi-star-fill"></i> ${creator.rating}
+            </div>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Select Date</label>
+          <input type="date" class="form-control" id="bookingDate" min="${new Date().toISOString().split('T')[0]}">
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Time Slot</label>
+          <select class="form-control" id="bookingTime">
+            <option value="">Choose time</option>
+            <option value="9-12">9:00 AM - 12:00 PM</option>
+            <option value="12-3">12:00 PM - 3:00 PM</option>
+            <option value="3-6">3:00 PM - 6:00 PM</option>
+            <option value="6-9">6:00 PM - 9:00 PM</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Location</label>
+          <input type="text" class="form-control" id="bookingLocation" placeholder="Enter shoot location">
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Duration & Pricing</label>
+          <select class="form-control" id="bookingDuration">
+            <option value="2">2 hours - ₹${creator.price.toLocaleString()}</option>
+            <option value="4">4 hours - ₹${Math.floor(creator.price * 1.8).toLocaleString()}</option>
+            <option value="8">Full day - ₹${Math.floor(creator.price * 3.2).toLocaleString()}</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Special Requirements (Optional)</label>
+          <textarea class="form-control" id="bookingNotes" rows="3" placeholder="Any specific requirements..."></textarea>
+        </div>
+      `;
+
+      document.getElementById('bookingModal').classList.add('active');
+      
+      document.getElementById('btnConfirmBooking').onclick = () => {
+        const date = document.getElementById('bookingDate').value;
+        const time = document.getElementById('bookingTime').value;
+        const location = document.getElementById('bookingLocation').value;
+        const duration = document.getElementById('bookingDuration').value;
+        const notes = document.getElementById('bookingNotes').value;
+
+        if (!date || !time || !location) {
+          alert('Please fill in all required fields');
+          return;
+        }
+
+        const booking = {
+          id: Date.now(),
+          creator,
+          date,
+          time,
+          location,
+          duration: parseInt(duration),
+          notes,
+          price: calculatePrice(creator.price, parseInt(duration))
+        };
+
+        cart.push(booking);
+        updateCartBadge();
+        closeModal('bookingModal');
+        
+        // Show success message
+        const successMsg = document.createElement('div');
+        successMsg.style.cssText = `
+          position: fixed;
+          top: 80px;
+          left: 50%;
+          transform: translateX(-50%);
+          background: var(--ig-primary);
+          color: white;
+          padding: 12px 24px;
+          border-radius: 8px;
+          z-index: 3000;
+          font-size: 14px;
+          font-weight: 600;
+          animation: slideDown 0.3s;
+        `;
+        successMsg.textContent = '✓ Added to cart';
+        document.body.appendChild(successMsg);
+        setTimeout(() => successMsg.remove(), 2000);
+      };
+    }
+
+    function calculatePrice(basePrice, duration) {
+      const multipliers = { 2: 1, 4: 1.8, 8: 3.2 };
+      return Math.floor(basePrice * (multipliers[duration] || 1));
+    }
+
+    function showCart() {
+      const modalBody = document.getElementById('cartModalBody');
       
       if (cart.length === 0) {
         modalBody.innerHTML = `
-          <div class="text-center py-4">
-            <i class="bi bi-cart" style="font-size: 3rem; color: var(--muted);"></i>
-            <h6 class="mt-3">Your cart is empty</h6>
-            <p class="text-muted">Add some creators to your cart to get started!</p>
+          <div class="empty-state">
+            <i class="bi bi-bag"></i>
+            <h6>Your cart is empty</h6>
+            <p>Add some creators to get started!</p>
           </div>
         `;
       } else {
         const total = cart.reduce((sum, item) => sum + item.price, 0);
         
         modalBody.innerHTML = `
-          <div class="cart-items mb-4">
-            ${cart.map((item, index) => `
-              <div class="d-flex align-items-center gap-3 p-3 mb-3 rounded" style="background: rgba(255,255,255,0.03); border: 1px solid var(--glass-border);">
-                <img src="${item.makerAvatar}" class="rounded-circle" width="50" height="50" alt="${item.makerName}">
-                <div class="flex-grow-1">
-                  <h6 class="mb-1">${item.makerName}</h6>
-                  <div class="text-muted small">${utils.formatDate(item.date)} at ${item.time}</div>
-                  <div class="text-muted small">${item.location}</div>
-                  <div class="text-muted small">${item.duration} hours</div>
+          ${cart.map((item, index) => `
+            <div style="display: flex; gap: 12px; padding: 16px; background: var(--ig-bg); border: 1px solid var(--ig-border); border-radius: 8px; margin-bottom: 12px;">
+              <img src="${item.creator.avatar}" style="width: 60px; height: 60px; border-radius: 50%; object-fit: cover;" alt="${item.creator.name}">
+              <div style="flex: 1;">
+                <h6 style="margin: 0 0 4px 0;">${item.creator.name}</h6>
+                <div style="color: var(--ig-text-secondary); font-size: 13px; margin-bottom: 4px;">
+                  <i class="bi bi-calendar3"></i> ${item.date} at ${item.time}
                 </div>
-                <div class="text-end">
-                  <div class="fw-bold">₹${item.price.toLocaleString()}</div>
-                  <button class="btn btn-outline-danger btn-sm mt-1" onclick="removeFromCart(${index})">
-                    <i class="bi bi-trash"></i>
-                  </button>
+                <div style="color: var(--ig-text-secondary); font-size: 13px; margin-bottom: 4px;">
+                  <i class="bi bi-geo-alt"></i> ${item.location}
+                </div>
+                <div style="color: var(--ig-text-secondary); font-size: 13px;">
+                  <i class="bi bi-clock"></i> ${item.duration} hours
                 </div>
               </div>
-            `).join('')}
-          </div>
-          <div class="d-flex justify-content-between align-items-center pt-3 border-top">
-            <h5 class="mb-0">Total: ₹${total.toLocaleString()}</h5>
+              <div style="text-align: right;">
+                <div style="font-weight: 700; margin-bottom: 8px;">₹${item.price.toLocaleString()}</div>
+                <button onclick="removeFromCart(${index})" style="background: transparent; border: 1px solid var(--ig-red); color: var(--ig-red); padding: 6px 12px; border-radius: 6px; cursor: pointer; font-size: 12px;">
+                  <i class="bi bi-trash"></i> Remove
+                </button>
+              </div>
+            </div>
+          `).join('')}
+          
+          <div style="padding: 20px 0; border-top: 1px solid var(--ig-border); display: flex; justify-content: space-between; align-items: center;">
+            <h5 style="margin: 0;">Total Amount:</h5>
+            <h4 style="margin: 0; color: var(--ig-primary);">₹${total.toLocaleString()}</h4>
           </div>
         `;
       }
 
-      const modal = new bootstrap.Modal(document.getElementById('cartModal'));
-      modal.show();
+      document.getElementById('cartModal').classList.add('active');
     }
 
     function removeFromCart(index) {
-      const cart = JSON.parse(localStorage.getItem('cart') || '[]');
       cart.splice(index, 1);
-      localStorage.setItem('cart', JSON.stringify(cart));
-      showCartModal();
-      appState.updateCartUI();
+      updateCartBadge();
+      showCart();
     }
 
-    function getUserLocation() {
-      if (!navigator.geolocation) {
-        alert('Geolocation is not supported by this browser.');
-        return;
+    function updateCartBadge() {
+      const badge = document.getElementById('cartBadge');
+      if (cart.length > 0) {
+        badge.textContent = cart.length;
+        badge.style.display = 'block';
+      } else {
+        badge.style.display = 'none';
       }
-
-      navigator.geolocation.getCurrentPosition(
-        (position) => {
-          appState.userLocation = {
-            lat: position.coords.latitude,
-            lon: position.coords.longitude
-          };
-          
-          // Calculate distances and update makers
-          appState.makers = appState.makers.map(maker => ({
-            ...maker,
-            distance: utils.haversine(
-              appState.userLocation.lat, 
-              appState.userLocation.lon, 
-              maker.lat, 
-              maker.lon
-            )
-          }));
-          
-          applyFilters();
-          alert('Location updated successfully!');
-        },
-        (error) => {
-          console.error('Location error:', error);
-          alert('Unable to get your location. Please check permissions.');
-        },
-        { enableHighAccuracy: true, timeout: 10000 }
-      );
     }
 
-    // Add to cart functionality
-    document.getElementById('btnAddToCart')?.addEventListener('click', function() {
-      const maker = appState.makers.find(m => m.id === document.querySelector('#orderModalBody').dataset.makerId);
-      const date = document.getElementById('quickBookDate')?.value;
-      const time = document.getElementById('quickBookTime')?.value;
-      const location = document.getElementById('quickBookLocation')?.value;
-      const duration = document.getElementById('quickBookDuration')?.value;
-
-      if (!maker || !date || !time || !location) {
-        alert('Please fill in all required fields.');
-        return;
+    function toggleLike(creatorId) {
+      const creator = creators.find(c => c.id === creatorId);
+      if (creator) {
+        creator.likes += 1;
+        renderCreators();
       }
+    }
 
-      const cartItem = {
-        makerId: maker.id,
-        makerName: maker.name,
-        makerAvatar: maker.avatar,
-        date,
-        time,
-        location,
-        duration: parseInt(duration),
-        price: calculatePrice(maker.price, parseInt(duration)),
-        addedAt: new Date().toISOString()
-      };
+    function viewProfile(creatorId) {
+      alert(`Viewing profile for creator ID: ${creatorId}`);
+    }
 
-      appState.addToCart(cartItem);
-      
-      const modal = bootstrap.Modal.getInstance(document.getElementById('orderModal'));
-      if (modal) modal.hide();
-      
-      alert('Added to cart successfully!');
+    function closeModal(modalId) {
+      document.getElementById(modalId).classList.remove('active');
+    }
+
+    // Close modal on overlay click
+    document.querySelectorAll('.modal-overlay').forEach(overlay => {
+      overlay.addEventListener('click', (e) => {
+        if (e.target === overlay) {
+          overlay.classList.remove('active');
+        }
+      });
     });
 
-    function calculatePrice(basePrice, duration) {
-      const multipliers = { 2: 1, 4: 1.8, 8: 3.2 };
-      return Math.floor(basePrice * (multipliers[duration] || 1));
-    }
+    // FAB functionality
+    document.getElementById('fabCreate').addEventListener('click', () => {
+      alert('Create new post functionality');
+    });
+
+    // Nearby functionality
+    document.getElementById('btnNearby').addEventListener('click', () => {
+      if (navigator.geolocation) {
+        navigator.geolocation.getCurrentPosition(() => {
+          alert('Location accessed! Showing nearby creators.');
+          creators.sort((a, b) => a.distance - b.distance);
+          renderCreators();
+        }, () => {
+          alert('Unable to access location');
+        });
+      }
+    });
+
+    // Schedule functionality
+    document.getElementById('btnSchedule').addEventListener('click', () => {
+      alert('Schedule preferences coming soon!');
+    });
+
+    // Menu functionality
+    document.getElementById('btnMenu').addEventListener('click', () => {
+      alert('Menu options coming soon!');
+    });
+
+    // Logout
+    document.getElementById('btnLogout').addEventListener('click', () => {
+      if (confirm('Are you sure you want to logout?')) {
+        alert('Logged out successfully');
+      }
+    });
   </script>
 </body>
 </html>
-
